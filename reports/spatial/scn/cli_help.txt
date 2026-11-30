@@ -1,0 +1,11 @@
+usage: python -m hcgan.spatial.scn [-h]
+                                   {doctor,prepare,build-priors,validate-data,analyze,structure,profile,train,smoke,tiny,pilot,full,resume,validate,generate,export-conditions,export-model,sample,morphology}
+                                   ...
+
+MV-SCN 실제448 공간 모델. RGB 합성이나 가상 데이터 학습은 하지 않습니다.
+
+positional arguments:
+  {doctor,prepare,build-priors,validate-data,analyze,structure,profile,train,smoke,tiny,pilot,full,resume,validate,generate,export-conditions,export-model,sample,morphology}
+
+options:
+  -h, --help            show this help message and exit

@@ -1,0 +1,44 @@
+image_size: 448
+task: OBSERVED_RGB_DEFECT_LOCALIZATION_NOT_NORMAL_PLACEMENT
+device: cpu
+threads: 4
+seed: 42
+lr: 0.0002
+weight_decay: 0.01
+accumulation: 1
+execution: sequential
+max_steps: 10
+max_seconds: 180
+max_epochs: 2
+rss_limit_mb: 3072
+min_available_mb: 1536
+checkpoint_interval: 2
+validation_products: 2
+coordinate_supervision: none
+approximate_consistency: false
+model:
+  base: 8
+  max_channels: 128
+  heat_mode: cnn
+  morphology_mode: mlp
+  view_embedding: true
+  fusion: none
+  visibility_head: false
+  coordinate_head: false
+  attention: false
+  gradient_checkpointing: true
+  decoder_mode: probe
+loss_weights:
+  mask: 1.0
+  dice: 1.0
+  spatial: 0.2
+  visibility: 0.0
+  coordinate: 0.0
+  morphology: 0.0
+  roi: 0.0
+  consistency: 0.0
+run: runs/spatial/S4_448
+require_common_train: false
+experiment: S4
+experiment_note: S1~S7 최소 readout; S8에서448 skip decoder로 교체. 좌표 branch는 GT 부재로 미지도.
+rule_only: false

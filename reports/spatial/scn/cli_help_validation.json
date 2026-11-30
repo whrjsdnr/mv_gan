@@ -1,0 +1,78 @@
+[
+  {
+    "command": "doctor",
+    "exit_code": 0
+  },
+  {
+    "command": "prepare",
+    "exit_code": 0
+  },
+  {
+    "command": "build-priors",
+    "exit_code": 0
+  },
+  {
+    "command": "validate-data",
+    "exit_code": 0
+  },
+  {
+    "command": "analyze",
+    "exit_code": 0
+  },
+  {
+    "command": "structure",
+    "exit_code": 0
+  },
+  {
+    "command": "profile",
+    "exit_code": 0
+  },
+  {
+    "command": "train",
+    "exit_code": 0
+  },
+  {
+    "command": "smoke",
+    "exit_code": 0
+  },
+  {
+    "command": "tiny",
+    "exit_code": 0
+  },
+  {
+    "command": "pilot",
+    "exit_code": 0
+  },
+  {
+    "command": "full",
+    "exit_code": 0
+  },
+  {
+    "command": "resume",
+    "exit_code": 0
+  },
+  {
+    "command": "validate",
+    "exit_code": 0
+  },
+  {
+    "command": "generate",
+    "exit_code": 0
+  },
+  {
+    "command": "export-conditions",
+    "exit_code": 0
+  },
+  {
+    "command": "export-model",
+    "exit_code": 0
+  },
+  {
+    "command": "sample",
+    "exit_code": 0
+  },
+  {
+    "command": "morphology",
+    "exit_code": 0
+  }
+]

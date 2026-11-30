@@ -1,0 +1,41 @@
+# 실제448 입력. Tiny/Pilot/Full은 이번 작업에서 자동 실행하지 않습니다.
+image_size: 448
+task: OBSERVED_RGB_DEFECT_LOCALIZATION_NOT_NORMAL_PLACEMENT
+device: cpu
+threads: 4
+seed: 42
+lr: 0.0002
+weight_decay: 0.01
+accumulation: 1
+execution: sequential
+max_steps: 10
+max_seconds: 180
+max_epochs: 2
+rss_limit_mb: 3072
+min_available_mb: 1536
+checkpoint_interval: 2
+validation_products: 2
+coordinate_supervision: none
+approximate_consistency: false
+model:
+  base: 8
+  max_channels: 128
+  heat_mode: cnn
+  morphology_mode: none
+  view_embedding: true
+  fusion: gated
+  visibility_head: true
+  coordinate_head: true
+  attention: false
+  gradient_checkpointing: true
+loss_weights:
+  mask: 1.0
+  dice: 1.0
+  spatial: 0.2
+  visibility: 0.2
+  coordinate: 0.0
+  morphology: 0.0
+  roi: 0.0
+  consistency: 0.0
+run: runs/spatial/scn_smoke_448
+require_common_train: false
