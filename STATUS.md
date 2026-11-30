@@ -39,3 +39,47 @@ See reports/FINAL_TRAINING_READINESS.md for measured counts, exact commands, lim
 - 가상 정상 RGB·임의 불량 패치 학습은 일반 실행에서 제외. 숫자 Tensor는 단위시험만 사용.
 - 실제 시점 대응/fusion/MV D/공동손실은 연구 과제로 남겼으며 미구현을 명시함.
 - 상세 검증·역할·제약·공유 ZIP은 reports/TEAM_DEVELOPMENT_READINESS.md 참조.
+
+## MV-SCN 학습 실패 분석·개선 (2026-11-30)
+
+- 10/100/500-step checkpoint 실패 원인을 실측으로 확정: 평균 축소 BCE가 극단 픽셀 불균형(118:1)에서
+  전부-음성 붕괴를 유도하고, dice gradient(~1/10)와 visibility gradient 지배가 이를 고착.
+  데이터 정합성·마스크 소실·UNKNOWN 오용·visibility 게이트·좌표 손실은 원인에서 배제.
+  근거: reports/spatial/scn/SPATIAL_TRAINING_FAILURE_ANALYSIS.md.
+- 단일 제품 과적합으로 학습 가능성 확인(L0 IoU 0.444, Weighted BCE 0.537·recall 100%). 모델 용량은
+  충분하며 다제품 학습 동력이 문제였음.
+- 손실 비교(L0~L5): Weighted BCE(pos_weight=실제 Train 118.358)만 붕괴 회피. Focal은 붕괴 유지.
+  reports/spatial/scn/LOSS_COMPARISON_REPORT.md.
+- 아키텍처 ablation: base16이 유일한 뚜렷한 개선(AUPRC 0.0086→0.0279). fusion은 기여, heatmap
+  encoder는 DEV_ONLY 규모에서 중립. reports/spatial/scn/ARCHITECTURE_ABLATION_REPORT.md.
+- 공통30K master manifest를 정책대로 생성·계약 검증(6000제품/30000장/141클스/제품 단위 70-15-15).
+  reports/spatial/scn/COMMON_MANIFEST_READINESS.md. 본 학습·prior 구축은 사용자 실행.
+- Checkpoint 정책(주기/latest/best/보존/공간 검증)과 Conditional MV-SCN 확장 골격 구현.
+  pytest 124개(scn 42 포함) 통과. DEV_ONLY·CPU 결과이며 30품목 본 학습·GPU 검증은 미완료.
+
+## MV-SCN 과적합 원인 규명 (2026-11-30 추가)
+
+- Train 암기(500step Train AUPRC 0.125)와 Validation 실패(0.005)의 격차 원인을 `overfit-cause`로 실측.
+- 핵심 발견: 학습된 모델은 **RGB 외형을 사실상 사용하지 않습니다**(rgb_zero 시 IoU 0.0327→0.0406으로
+  오히려 상승). 좌표·품목·위치 통계에 의존하며, DEV_ONLY prior는 GT와 상관 ~0(무정보)입니다.
+- 근본 원인: 적은 데이터(18제품)+극단 불균형 손실이 위치 통계 암기를 최적해로 만듦. L0는 붕괴,
+  L1은 광범위 과잉 예측(FP 중앙 GT에서 81.5px)이라는 두 표현으로 나타남.
+- 과적합은 소형 불량에 집중되고 대형 불량(toothbrush/CH)은 부분 일반화(IoU 0.070)됨.
+- 상세: reports/spatial/scn/OVERFITTING_ROOT_CAUSE.md. 30품목 본 학습에서 동일 명령으로 재측정 필요.
+
+
+## MV-SCN 근본 원인 재검증 (2026-11-30, 이번 진단)
+
+- 상태: **PARTIALLY_READY**. 아래 실측으로 위의 "데이터/ROI 문제 배제·불균형 단독 원인 확정" 결론을 정정한다.
+- 실제 Fixture3품목24제품120이미지 검사: Train ROI 밖 양성92,836/117,707px. Validation9,954/11,835px.
+- prior를Train18제품으로독립재누적하면15그룹count는일치하지만, GT관측이제외된positive=0 cell1,555개,
+  잘못된Unseen후보23cell확인. ROI검수및prior재구축전전체학습보류.
+- native64 target과448 mask64 pooling의경계차이도발견. 기존경로보존+명시적mask448_pool옵션추가.
+- D0실제448이미지110step IoU0.809097/Recall1.0, optimizer/RNG 재개111step IoU0.846515, 재로드오차0.
+- D1~D4한제품5시점과적합통과. D5는126step/480초제한종료, 재로드최종IoU0.656058/Recall1.0.
+  게이트미통과로D6미실행. 원래E4실험과새D4단계를혼동하지않는다.
+- CPU회귀는동일제품프로파일에서12~18초를재현하지못함. 이후동시진단중10~27초step관측.
+  WSL가시2core/4thread; 과거부하이력부족으로원인확정은보류.
+- 새손실7종+기존BCE/Dice대조경로, UNKNOWN/유효픽셀, Validation설정전달, 동점AP처리검증.
+- 최종pytest151통과/실패0. 이번소스/시험Ruff통과, 전체Ruff는기존Notebook36건+별도작업시험1건잔존.
+- 근거: reports/spatial/rootcause/ROOT_CAUSE_SUMMARY.md 및전문보고서. 전체30품목본학습/GPU/정상제품기반생성능력은검증하지않음.
