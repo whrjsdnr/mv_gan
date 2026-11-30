@@ -6,6 +6,8 @@
 ```bash
 uv sync --locked
 export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+# 새 작업 폴더에서 최초 1회만 실행합니다. 기존 state가 있으면 덮지 말고 이 줄을 건너뜁니다.
+uv run python scripts/bind_shared_data.py --data-root /자신의/Real-IAD/dataset --supplement-dir supplemental
 uv run hcgan spatial doctor
 uv run hcgan generative doctor
 uv run hcgan integration validate-contracts --provider existing --data-root /자신의/Real-IAD/dataset
@@ -28,7 +30,7 @@ B는 docs/developer_b/START_HERE.md와 CODEX_TASK_PROMPT.md부터 읽습니다.
 uv run pytest tests/generative tests/contracts
 uv run hcgan generative validate-input --provider existing --data-root /자신의/Real-IAD/dataset
 uv run hcgan generative preview --provider existing --generator mock --data-root /자신의/Real-IAD/dataset
-uv run hcgan generative smoke-test --device cpu --provider existing
+uv run hcgan generative smoke-test --device cpu --provider existing --run runs/my_real_smoke
 ```
 
 실제 A Export를 읽는 경로:
@@ -39,7 +41,7 @@ existing은 실제 관측 마스크를 보존한 비정합 기준선입니다. �
 기존 실제 단일 시점 baseline은 supplemental의 portable manifests를 연결한 뒤 실행합니다.
 
 ```bash
-uv run python scripts/bind_shared_data.py --data-root /자신의/Real-IAD/dataset --supplement-dir supplemental
+# 위의 최초 데이터 연결이 완료된 상태에서 실행합니다.
 uv run hcgan generative train --config configs/generative/cpu_baseline.yaml
 ```
 
@@ -64,3 +66,7 @@ Mock Overlay는 원본에 실제 주석의 위치·BBox를 표시하는 시각�
 가상 Tensor는 단위 테스트의 Shape/gradient 경계 확인만을 위해 메모리에서 사용합니다. 가상 데이터 학습 경로는
 비활성화했습니다. 초기 준비 중 실행한 Mock 기능 시험 이력은 보존하되 실제 학습 근거/공유 파생 자산에서 제외합니다.
 팀원용 공유 ZIP에는 원본 데이터셋/가중치/가상 정상 이미지/합성 RGB 예시는 넣지 않습니다.
+
+전체 시작용 ZIP 하나에 소스와 supplemental이 함께 들어 있습니다. 이미 Git 코드를 받은 팀원만
+SUPPLEMENTAL ZIP을 추가로 받으면 됩니다. 두 ZIP을 중복 설치할 필요는 없습니다.
+반복 학습은 `--run runs/새이름`을 지정하여 기존 실행 결과를 보존하세요.

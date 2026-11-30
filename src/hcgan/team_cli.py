@@ -28,6 +28,7 @@ def register(subparsers):
                 a.add_argument("--conditions")
             if name == "train":
                 a.add_argument("--config", required=True)
+                a.add_argument("--run")
             if name in [
                 "preview",
                 "preview-projection",
@@ -49,6 +50,7 @@ def register(subparsers):
                 a.add_argument("--checkpoint")
             if group == "generative" and name == "smoke-test":
                 a.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
+                a.add_argument("--run", default="runs/team_b_real_smoke")
             if name in [
                 "analyze-multiview",
                 "validate-fixtures",
@@ -177,7 +179,7 @@ def run(args):
         elif name == "train":
             from hcgan.generative.trainer import train_config
 
-            result = train_config(args.config)
+            result = train_config(args.config, args.run)
         elif name == "smoke-test":
             if group == "generative":
                 if args.provider != "existing":
@@ -188,7 +190,7 @@ def run(args):
                     raise ValueError("현재는 CPU 기준선만 검증합니다.")
                 from hcgan.generative.trainer import smoke_existing
 
-                result = smoke_existing()
+                result = smoke_existing(args.run)
             else:
                 from hcgan.integration.pipeline import smoke
 

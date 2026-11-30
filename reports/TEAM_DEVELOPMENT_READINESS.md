@@ -79,3 +79,12 @@ share/MV_HCGAN_SUPPLEMENTAL.zip은 Git에서 제외된 실제 GT 배열·작은 
 
 깨끗한 다른 디렉터리의 ZIP 재로딩/파일목록·SHA 검사 결과는 share/PACKAGE_VALIDATION.json에 기록합니다.
 이 준비 상태는 최종 멀티뷰 학습이나 30품목 전체 공간 대응 완성을 의미하지 않습니다.
+
+## 분리 디렉터리 공유 검증
+
+첫 ZIP을 별도 폴더에 풀어 상대 경로 모듈 로딩, supplemental SHA 검사/바인딩, 실제 원본 연결,
+전체 테스트(81통과·1skip), Fixture/입력 계약, 실제 데이터2step 기준선까지 실행했습니다.
+1skip은 ZIP에서 학습 가중치를 제외했기 때문에 기존 학습 체크포인트 연결 검사를 건너뛴 것입니다.
+설치된 lock 버전 의존성을 재사용했으며 새로 의존성을 설치했다고 주장하지 않습니다.
+최종 ZIP은 초기 데이터 바인딩 순서와 --run 재실행 경로를 보완하여 다시 생성/검증합니다.
+고정 브랜치 해시와 최종 ZIP SHA/검증 결과는 동봉 BRANCH_STATE.json / PACKAGE_VALIDATION.json을 보세요.
