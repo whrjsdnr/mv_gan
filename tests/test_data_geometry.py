@@ -86,3 +86,13 @@ def test_components_morphometry():
     r = instances(m)
     assert len(r) == 2 and sum(x["mask_area"] for x in r) == 85
     assert all(x["skeleton_length"] > 0 and x["solidity"] > 0 for x in r)
+
+
+def test_resolution_specific_roi_aliasing_regression():
+    from hcgan.geometry import valid_patch_sizes
+
+    mask = np.zeros((128, 128), bool)
+    mask[40:80, 40:80] = 1
+    roi = np.ones_like(mask)
+    roi[41, 41] = 0
+    assert valid_patch_sizes(mask, roi, [0, 0, 128, 128], (64, 128)) == [64]

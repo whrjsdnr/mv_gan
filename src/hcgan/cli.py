@@ -51,6 +51,7 @@ def parser():
     a.add_argument("--threads", type=int, choices=[2, 4, 6], default=4)
     a.add_argument("--batch-size", type=int, choices=[1, 2, 4], default=1)
     a.add_argument("--steps", type=int, default=10)
+    a.add_argument("--run")
     a = s.add_parser("train")
     a.add_argument("--config", required=True)
     a.add_argument("--resume")
@@ -158,6 +159,9 @@ def main():
                     )
                 c = yaml.safe_load((ROOT / "configs/cpu_smoke.yaml").read_text())
                 c["device"] = a.device
+                if a.device=="cuda":
+                    c["model"].update(base=32,max_channels=256)
+                    c["discriminator"].update(base=32,max_channels=256)
                 if a.command == "profile":
                     c.update(
                         patch_size=a.patch_size,
@@ -165,7 +169,7 @@ def main():
                         batch_size=a.batch_size,
                         steps=a.steps,
                     )
-                    c["run"] = (
+                    c["run"] = a.run or (
                         f"runs/profile_{a.device}_{a.patch_size}_t{a.threads}_b{a.batch_size}"
                     )
                 else:

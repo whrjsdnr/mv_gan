@@ -156,6 +156,7 @@ def analyze():
     s = state()
     d = table(ROOT / "manifests/source.csv")
     rows, rois, patches, failures = [], [], [], []
+    eligibility = {}
     normals = d[d.status.eq("OK") & d.split.eq("train")]
     # Cache only packed ROI masks (bounded to 64 references, ~8 MiB), never source RGB images.
     normal_roi = {}
@@ -234,6 +235,9 @@ def analyze():
                     "scope": s["scope"],
                 }
             )
+            from .geometry import valid_patch_sizes
+
+            eligibility[patches[-1]["patch_id"]] = valid_patch_sizes(mask, nr, box)
             accepted = True
             accepted_count += 1
             if accepted_count >= 10:
@@ -246,6 +250,7 @@ def analyze():
         ("gan_patch_manifest", patches),
     ]:
         output(f"manifests/{name}.csv").write_text(pd.DataFrame(data).to_csv(index=False))
+    dump("manifests/patch_size_eligibility.json", eligibility)
     dump(
         "reports/patch_preparation.json",
         {
@@ -271,6 +276,15 @@ class PatchDataset(Dataset):
     def __init__(self, size=64):
         self.state = state()
         self.rows = table(ROOT / "manifests/gan_patch_manifest.csv").to_dict("records")
+        self.excluded_for_size = 0
+        eligible_path = ROOT / "manifests/patch_size_eligibility.json"
+        if eligible_path.exists():
+            eligibility = json.loads(eligible_path.read_text())
+            original_count = len(self.rows)
+            self.rows = [r for r in self.rows if size in eligibility.get(r["patch_id"], [])]
+            self.excluded_for_size = original_count - len(self.rows)
+        elif size != 64:
+            raise ValueError("Missing resolution eligibility audit; rerun analyze-morphology")
         if not self.rows:
             raise ValueError("No patches; run analyze-morphology")
         self.size = size

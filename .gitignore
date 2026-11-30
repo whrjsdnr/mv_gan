@@ -23,3 +23,4 @@ data/
 manifests/*.csv
 manifests/state.json
 manifests/gan_manifest_sha256.json
+.venv-gpu/

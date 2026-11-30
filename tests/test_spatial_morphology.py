@@ -73,3 +73,31 @@ def test_mask_transform():
     assert transform(m, operation="dilate").sum() > m.sum()
     assert transform(m, operation="erode").sum() < m.sum()
     np.testing.assert_array_equal(transform(m, elastic=5, seed=3), transform(m, elastic=5, seed=3))
+
+
+def test_region_class_area_and_even_footprint():
+    from hcgan.regions import allowed_region
+
+    h = maps()
+    region = np.zeros((64, 64), bool)
+    region[10:50, 10:50] = 1
+    rules = [
+        {
+            "category": "x",
+            "view": "C1",
+            "region_id": "body",
+            "allowed_defect_classes": [2],
+            "minimum_area": 0.01,
+            "maximum_area": 0.1,
+            "status": "PROPOSED",
+        }
+    ]
+    allowed, status = allowed_region(
+        h["roi_mask"], {"body": region}, rules, "x", "C1", 2, area=0.03
+    )
+    assert status == "REVIEW_REQUIRED"
+    assert not allowed[:10].any()
+    assert not allowed_region(h["roi_mask"], {"body": region}, rules, "x", "C1", 3)[0].any()
+    footprint = np.ones((4, 6), bool)
+    for x, y in sample(h, "random", footprint, allowed, count=200):
+        assert allowed[y - 2 : y + 2, x - 3 : x + 3].all()

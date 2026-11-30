@@ -380,6 +380,8 @@ def train(config_path, resume=None, run=None):
     summary = {
         "scope": ck["scope"],
         "steps": completed,
+        "eligible_patch_pairs": len(dataset),
+        "excluded_patches_for_size": dataset.excluded_for_size,
         "start_step": start_step,
         "stop_reason": reason,
         "duration_seconds": time.monotonic() - started,

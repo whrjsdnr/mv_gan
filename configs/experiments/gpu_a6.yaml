@@ -1,0 +1,38 @@
+{
+  "device": "cuda",
+  "threads": 4,
+  "seed": 42,
+  "patch_size": 128,
+  "batch_size": 1,
+  "steps": 10000,
+  "max_seconds": 14400,
+  "lr": 0.0002,
+  "rss_limit_mb": 3072,
+  "min_available_mb": 1536,
+  "checkpoint_interval": 50,
+  "accumulation": 1,
+  "adversarial": "non_saturating",
+  "model": {
+    "base": 32,
+    "max_channels": 256,
+    "heat_mode": "encoder",
+    "spade_layers": 2,
+    "alpha": true,
+    "morphology": true
+  },
+  "discriminator": {
+    "base": 32,
+    "max_channels": 256
+  },
+  "loss_weights": {
+    "location": 1,
+    "boundary": 0.1,
+    "texture": 0.1,
+    "feature_matching": 0.1,
+    "diversity": 0.1
+  },
+  "run": "runs/gpu_a6",
+  "generation_policy": "frequency",
+  "global_discriminator": false,
+  "amp": true
+}

@@ -1,3 +1,5 @@
+import json
+
 """GT occupancy counts with UNKNOWN and support-aware location policies."""
 
 import cv2
@@ -46,9 +48,14 @@ def build_heatmaps():
     d = table(ROOT / "manifests/source.csv")
     d = d[d.split.eq("train")]
     coverage = []
+    groups = []
     for (category, view), group in d.groupby(["category", "view"]):
+        groups.append((category, view, None, group))
+        for cid in sorted(group.loc[group.status.eq("NG"), "class_id"].unique()):
+            groups.append((category, view, int(cid), group))
+    for category, view, class_id, group in groups:
 
-        def observations(group=group):
+        def observations(group=group, class_id=class_id):
             for r in group.to_dict("records"):
                 image = read(source(s["data_root"], r["image_path"]))
                 roi = roi_candidate(image)
@@ -57,11 +64,27 @@ def build_heatmaps():
                     mask = decode_mask(read(source(s["data_root"], r["mask_path"]), True))
                 elif r["status"] == "OK" and r["normal_label_trusted"]:
                     mask = np.zeros(roi.shape, bool)
+                if mask is not None and class_id is not None and r["class_id"] != class_id:
+                    mask = np.zeros_like(mask)
                 yield mask, roi
 
-        maps = accumulate(observations())
-        folder = f"artifacts/heatmaps/{category}/{view}"
+        folder = f"artifacts/heatmaps/{category}/{view}" + (
+            f"/class_{class_id}" if class_id is not None else ""
+        )
+        from .common import digest
+
+        fingerprint = digest([group.to_csv(index=False), class_id, "gt-presence-surface-v1"])
+        marker = ROOT / f"{folder}/state.json"
+        if marker.exists() and json.loads(marker.read_text()).get("fingerprint") == fingerprint:
+            with np.load(ROOT / f"{folder}/maps.npz") as z:
+                maps = dict(z)
+        else:
+            maps = accumulate(observations())
         np.savez_compressed(output(f"{folder}/maps.npz"), **maps)
+        dump(
+            f"{folder}/state.json",
+            {"fingerprint": fingerprint, "scope": s["scope"], "class_id": class_id},
+        )
         import matplotlib
 
         matplotlib.use("Agg")
@@ -79,6 +102,7 @@ def build_heatmaps():
         plt.close(fig)
         coverage.append(
             {
+                "class_id": class_id,
                 "category": category,
                 "view": view,
                 "images": len(group),

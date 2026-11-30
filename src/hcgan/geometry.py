@@ -119,3 +119,13 @@ def instances(mask):
             }
         )
     return results
+
+
+def valid_patch_sizes(mask, roi, box, sizes=(64, 128, 256)):
+    valid = []
+    for size in sizes:
+        m = crop_resize(mask, box, size, True) > 0
+        r = crop_resize(roi, box, size, True) > 0
+        if m.any() and not (m & ~r).any():
+            valid.append(size)
+    return valid
