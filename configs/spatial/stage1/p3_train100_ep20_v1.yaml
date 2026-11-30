@@ -1,0 +1,48 @@
+actual_train_distribution:
+  actual_ratio: 461.9087314662273
+  configured_pos_weight: 461.909
+  configured_weight_is_subset_ratio: true
+  known_views: 392
+  negative_pixels: 78506008
+  positive_pixels: 169960
+  products: 100
+  unknown_views: 108
+  valid_pixels: 78675968
+checkpoint_best: true
+checkpoint_interval: 100
+device: cpu
+effective_train_products: 100
+eval_subset: artifacts/spatial/scn/scaling/validation_60.json
+experiment_scope: DEV_ONLY_UNAPPROVED_CANDIDATE_100_SCREEN
+image_size: 448
+loss_options:
+  preset: weighted_bce_dice
+  pos_weight: 10.0
+loss_weights:
+  mask: 1.0
+lr: 0.001
+max_epochs: 20
+max_seconds: 14400
+max_steps: 2000
+min_available_mb: 1536
+model:
+  base: 8
+  coordinate_input: false
+  fusion: gated
+  gradient_checkpointing: false
+  highres_skip: true
+  max_channels: 128
+  roi_input: false
+  view_embedding: true
+roi_policy: none
+rss_limit_mb: 4096
+run: runs/spatial/stage1_p3_train100_ep20_v1
+sampling_policy: product_epoch
+seed: 42
+stage: 1
+strict_rgb_only: true
+threads: 4
+train_product_count: 100
+train_subset: artifacts/spatial/scn/scaling/train_100.json
+validation_products: 60
+weight_decay: 0.0

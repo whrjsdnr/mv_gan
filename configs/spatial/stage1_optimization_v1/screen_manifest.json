@@ -1,0 +1,17 @@
+{
+  "configs": [
+    "/home/geonug/gan/configs/spatial/stage1_optimization_v1/w1.yaml",
+    "/home/geonug/gan/configs/spatial/stage1_optimization_v1/w5.yaml",
+    "/home/geonug/gan/configs/spatial/stage1_optimization_v1/w10.yaml",
+    "/home/geonug/gan/configs/spatial/stage1_optimization_v1/w_sqrt.yaml",
+    "/home/geonug/gan/configs/spatial/stage1_optimization_v1/w50.yaml",
+    "/home/geonug/gan/configs/spatial/stage1_optimization_v1/w118.yaml",
+    "/home/geonug/gan/configs/spatial/stage1_optimization_v1/w_actual.yaml",
+    "/home/geonug/gan/configs/spatial/stage1_optimization_v1/weighted_bce_tversky.yaml",
+    "/home/geonug/gan/configs/spatial/stage1_optimization_v1/focal_dice.yaml",
+    "/home/geonug/gan/configs/spatial/stage1_optimization_v1/focal_tversky.yaml"
+  ],
+  "actual_ratio": 183.40279309077545,
+  "steps": 30,
+  "single_product": "pcb/NG/HS/S0001"
+}

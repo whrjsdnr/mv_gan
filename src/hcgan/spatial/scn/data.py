@@ -59,6 +59,10 @@ def prepare(data_root, folder, manifest=None, scope="dev_fixture", crop_manifest
         raise ValueError("공통 Train은 권위 있는 --manifest master_manifest.csv가 필요합니다.")
     manifest = Path(manifest or DEFAULT_SOURCE).expanduser()
     crops = Path(crop_manifest).expanduser()
+    if not manifest.is_file():
+        raise ValueError("실제 데이터 매니페스트 파일이 없습니다: " + str(manifest))
+    if not crops.is_file():
+        raise ValueError("기존 Crop 매니페스트 파일이 없습니다: " + str(crops))
     root = Path(data_root).expanduser().resolve()
     if not root.is_dir():
         raise ValueError("실제 --data-root가 없습니다.")
@@ -224,7 +228,10 @@ def prepare(data_root, folder, manifest=None, scope="dev_fixture", crop_manifest
 class SpatialDataset:
     """제품 경로만 보관하고 한 시점 RGB를 448로 직접 불러옵니다. GT는 모델 입력에서 분리합니다."""
 
-    def __init__(self, folder, split="train"):
+    def __init__(self, folder, split="train", roi_policy="legacy"):
+        self.roi_policy = roi_policy
+        if roi_policy not in ("legacy", "none", "silhouette_v1"):
+            raise ValueError("알 수 없는 ROI 정책입니다.")
         self.folder = Path(folder).resolve()
         self.state = json.loads((self.folder / "state.json").read_text())
         self.db = connect(self.folder)
@@ -256,10 +263,16 @@ class SpatialDataset:
             for r in self.db.execute("SELECT * FROM views WHERE product_id=? ORDER BY view", (pid,))
         ]
 
-    def iter_views(self, index, with_prior=True, leave_one_out=True):
+    def iter_views(self, index, with_prior=True, leave_one_out=True, view_ids=None):
         """UNKNOWN은 음성 정답이 아닙니다. target/morphology 통계는 지도용으로만 반환합니다."""
+        if with_prior and self.roi_policy != "legacy":
+            raise ValueError(
+                "새 ROI는 기존 prior와 혼용할 수 없습니다. 별도 새 버전 prior를 사용하세요."
+            )
         p = self.products[index]
         for r in self.rows(p["product_id"]):
+            if view_ids is not None and r["view"] not in view_ids:
+                continue
             guard()
             rgb = read(source(self.state["data_root"], r["image_path"]))
             if rgb.shape[:2] != (r["height"], r["width"]):
@@ -272,7 +285,15 @@ class SpatialDataset:
             known = mask is not None or r["status"] == "OK"
             if mask is None and known:
                 mask = np.zeros(rgb.shape[:2], bool)
-            roi = roi_candidate(rgb)
+            if self.roi_policy == "legacy":
+                roi = roi_candidate(rgb)
+            elif self.roi_policy == "none":
+                # RGB 전용 모델은 ROI를 계산하거나 입력하지 않습니다. 이 빈 값은 표면 정답이 아닙니다.
+                roi = np.zeros(rgb.shape[:2], bool)
+            else:
+                from .regions import product_regions
+
+                roi = product_regions(rgb)["product_roi"]
             crop = [r[k] for k in ["x0", "y0", "x1", "y1"]]
             image, m, roi448, flags = transform(rgb, mask, roi, crop)
             x0, y0, x1, y1 = crop
@@ -341,10 +362,20 @@ class SpatialDataset:
                 "spatial_target": torch.tensor(pos64, dtype=torch.float32)[None, None],
                 "spatial_valid": label_known,
                 "coordinates": torch.tensor(center)[None],
-                "coordinate_valid": center_valid and known and not flags["mask_erased"],
+                # 관측 bbox는 분석값일 뿐 동일 불량의 cross-view 대응 정답이 아닙니다.
+                "coordinate_valid": False,
+                "observed_bbox_valid": center_valid and known and not flags["mask_erased"],
                 "morphology": torch.tensor(morph)[None],
                 "morphology_valid": center_valid and known,
-                "roi_valid": known and not (m.bool() & ~roi448).any().item(),
+                "roi_valid": self.roi_policy != "none"
+                and known
+                and not (m.bool() & ~roi448).any().item(),
+                "roi_review_status": "REVIEW_REQUIRED"
+                if self.roi_policy != "none"
+                else "NOT_COMPUTED",
+                "valid_learning_mask": torch.full_like(
+                    m, bool(label_known and not flags["mask_erased"])
+                ),
                 "row": r,
                 "transform": flags,
                 "_prior_full_roi": roi64,

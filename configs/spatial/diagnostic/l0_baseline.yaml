@@ -1,0 +1,45 @@
+# Loss 비교 실험: 동일 데이터/seed/step/평가 정책. pos_weight는 실제 Train 유효 픽셀 118.358:1에서 계산.
+accumulation: 1
+approximate_consistency: false
+checkpoint_best: true
+checkpoint_interval: 100
+checkpoint_keep_last: 2
+checkpoint_min_free_mb: 256
+coordinate_supervision: none
+device: cpu
+eval_interval: 100
+execution: sequential
+image_size: 448
+loss_weights:
+  consistency: 0.0
+  coordinate: 0.0
+  dice: 1.0
+  mask: 1.0
+  morphology: 0.0
+  roi: 0.0
+  spatial: 0.2
+  visibility: 0.2
+lr: 0.0002
+max_epochs: 50
+max_seconds: 3600
+max_steps: 150
+min_available_mb: 1536
+model:
+  attention: false
+  base: 8
+  coordinate_head: true
+  fusion: gated
+  gradient_checkpointing: true
+  heat_mode: cnn
+  max_channels: 128
+  morphology_mode: none
+  view_embedding: true
+  visibility_head: true
+require_common_train: false
+rss_limit_mb: 3072
+run: runs/spatial/loss_l0_baseline
+seed: 42
+task: OBSERVED_RGB_DEFECT_LOCALIZATION_NOT_NORMAL_PLACEMENT
+threads: 2
+validation_products: 6
+weight_decay: 0.01

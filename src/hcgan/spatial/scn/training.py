@@ -2,6 +2,7 @@
 
 import json
 import random
+import shutil
 import signal
 import threading
 import time
@@ -76,7 +77,45 @@ def config_load(path):
         raise ValueError(
             "현재 준비 자료에는 동일 불량의 검증된 cross-view 좌표 정답이 없습니다. coordinate loss를0으로 두세요. 별도 대응 라벨 Adapter 연결이 필요합니다."
         )
+    for key in ["checkpoint_keep_last", "eval_interval"]:
+        if c.get(key) is not None and int(c[key]) < 1:
+            raise ValueError(f"{key}는1 이상이어야 합니다.")
+    if c.get("overfit_product_id") and c.get("require_common_train"):
+        raise ValueError(
+            "단일 제품 과적합은 학습 가능성 진단입니다. 본 학습 게이트와 함께 쓸 수 없습니다."
+        )
     return c
+
+
+def effective_weights(base, schedule, step):
+    """단계적 학습 규칙을 적용한 현재 step의 손실 가중치를 돌려줍니다.
+
+    schedule은 [{"until": step, "override": {항: 가중치}}] 형태이며 until 미만 step에만
+    덮어씁니다. 마스크 중심으로 시작해 보조 항을 뒤에 여는 L5 실험에 사용합니다.
+    """
+    weights = dict(base)
+    for rule in schedule or []:
+        if step < int(rule["until"]):
+            weights.update(rule.get("override", {}))
+    return weights
+
+
+def disk_precheck(folder, min_free_mb):
+    """Checkpoint를 쓰기 전에 남은 디스크를 확인합니다. 부족하면 쓰지 않고 실패합니다."""
+    free_mb = shutil.disk_usage(Path(folder)).free / 2**20
+    if free_mb < min_free_mb:
+        raise ValueError(f"Checkpoint 저장 공간이 부족합니다: {free_mb:.0f}MB < {min_free_mb}MB")
+    return free_mb
+
+
+def prune_interval_checkpoints(folder, keep_last):
+    """이 실험 폴드의 주기 checkpoint만 최근 N개 남기고 지웁니다. 다른 실험은 건드리지 않습니다."""
+    files = sorted(Path(folder).glob("checkpoint_[0-9]*.pt"))
+    removed = []
+    for old in files[:-keep_last] if len(files) > keep_last else []:
+        old.unlink()
+        removed.append(old.name)
+    return removed
 
 
 def fingerprints(c, prepared):
@@ -94,6 +133,10 @@ def fingerprints(c, prepared):
             "device",
             "threads",
             "checkpoint_interval",
+            "checkpoint_keep_last",
+            "checkpoint_best",
+            "checkpoint_min_free_mb",
+            "eval_interval",
             "validation_products",
         ]
     }
@@ -217,7 +260,7 @@ def restore(path, model, optimizer=None, scheduler=None, scaler=None, c=None, pr
     return ck
 
 
-def evaluate(model, dataset, device="cpu", max_products=None):
+def evaluate(model, dataset, device="cpu", max_products=None, weights=None, options=None):
     """내부 Train 분리 검증만 측정합니다. UNKNOWN은 TP/FP/FN/가시성 분모에서 제외합니다."""
     was_training = model.training
     model.eval()
@@ -242,7 +285,7 @@ def evaluate(model, dataset, device="cpu", max_products=None):
             except ValueError as exc:
                 errors.append({"product_id": p["product_id"], "error": str(exc)})
                 continue
-            total, _ = spatial_losses(result, labels)
+            total, _ = spatial_losses(result, labels, weights=weights, options=options)
             losses.append(float(total))
             products += 1
             for pred, label in zip(result["views"], labels):
@@ -309,6 +352,14 @@ def train(
         )
     if not data.prior_manifest.exists():
         raise ValueError("먼저 build-priors로 내부 Train 전용 prior를 구축하세요.")
+    overfit = c.get("overfit_product_id")
+    if overfit:
+        # 단일 제품 반복 학습은 일반화 평가가 아니라 모델/손실의 학습 가능성 검사입니다.
+        chosen = [p for p in data.products if p["product_id"] == overfit]
+        if not chosen:
+            raise ValueError(f"overfit 대상 제품이 Train split에 없습니다: {overfit}")
+        data.products = chosen
+        valid = data
     path = output(Path(run or c["run"]) / "config.yaml").parent
     if (path / "checkpoint.pt").exists() and not resume:
         raise ValueError("기존 실험을 덮지 않습니다. 새 --run 또는 명시적 --resume을 사용하세요.")
@@ -331,6 +382,7 @@ def train(
         )
     initial = {k: p.detach().clone() for k, p in model.named_parameters()}
     completed = step
+    best_score = (-1.0, float("-inf"))
     logs = []
     stop = [False]
     reason = "STEP_LIMIT"
@@ -358,6 +410,9 @@ def train(
                 known_masks = 0
                 for micro in range(c.get("accumulation", 1)):
                     index = schedule_index(data, step * c.get("accumulation", 1) + micro)
+                    weights_now = effective_weights(
+                        c["loss_weights"], c.get("weight_schedule"), step
+                    )
                     with torch.autocast(device_type=device, enabled=scaler.is_enabled()):
                         result, labels = forward_product(
                             model, data, index, device, c.get("execution", "sequential")
@@ -365,9 +420,10 @@ def train(
                         total, terms = spatial_losses(
                             result,
                             labels,
-                            c["loss_weights"],
+                            weights_now,
                             c.get("coordinate_supervision", "none"),
                             c.get("approximate_consistency", False),
+                            c.get("loss_options"),
                         )
                     if not torch.isfinite(total):
                         raise FloatingPointError("Nonfinite loss")
@@ -404,6 +460,7 @@ def train(
                     f.write(json.dumps(row) + "\n")
                 print(json.dumps(row), flush=True)
                 if completed % c["checkpoint_interval"] == 0:
+                    disk_precheck(path, c.get("checkpoint_min_free_mb", 256))
                     checkpoint_save(
                         path / f"checkpoint_{completed:06}.pt",
                         model,
@@ -416,6 +473,49 @@ def train(
                         row,
                         "INTERVAL",
                     )
+                    # Latest는 마지막 완료 step을 항상 가리킵니다. 중간 종료 시에도 여기서 재개합니다.
+                    checkpoint_save(
+                        path / "checkpoint.pt",
+                        model,
+                        opt,
+                        scheduler,
+                        scaler,
+                        c,
+                        prepared,
+                        completed,
+                        row,
+                        "LATEST",
+                    )
+                    if c.get("checkpoint_keep_last"):
+                        prune_interval_checkpoints(path, int(c["checkpoint_keep_last"]))
+                    if (
+                        c.get("checkpoint_best")
+                        and completed % int(c.get("eval_interval", 100)) == 0
+                    ):
+                        current = evaluate(
+                            model,
+                            valid,
+                            device,
+                            c.get("validation_products", 2),
+                            weights=c.get("loss_weights"),
+                            options=c.get("loss_options"),
+                        )
+                        # IoU가 같으면(예: 둘 다0) validation loss가 낮은 쪽을 고릅니다.
+                        score = (current["mask_iou"], -(current["loss"] or float("inf")))
+                        if score > best_score:
+                            best_score = score
+                            checkpoint_save(
+                                path / "checkpoint_best.pt",
+                                model,
+                                opt,
+                                scheduler,
+                                scaler,
+                                c,
+                                prepared,
+                                completed,
+                                {**row, "validation": current},
+                                "BEST",
+                            )
         except (MemoryError, FloatingPointError, torch.OutOfMemoryError) as exc:
             reason = type(exc).__name__ + ": " + str(exc)
         finally:
@@ -438,7 +538,14 @@ def train(
         raise ValueError(
             "학습 step 중 오류입니다. 마지막 완료된 주기 checkpoint에서 재개하세요. " + reason
         )
-    validation = evaluate(model, valid, device, c.get("validation_products", 2))
+    validation = evaluate(
+        model,
+        valid,
+        device,
+        c.get("validation_products", 2),
+        weights=c.get("loss_weights"),
+        options=c.get("loss_options"),
+    )
     # 복구된 모델이 같은 실제448 입력에서 같은 logit을 반환하는지 확인합니다.
     restored = MVSCN(**c["model"]).to(device)
     restore(path / "checkpoint.pt", restored, c=c, prepared=prepared)
@@ -471,6 +578,10 @@ def train(
         "validation": validation,
         "provenance": fingerprints(c, prepared),
         "eligible_train_products": len(data),
+        "overfit_product_id": overfit,
+        "evaluation_meaning": (
+            "SINGLE_PRODUCT_LEARNABILITY_NOT_GENERALIZATION" if overfit else "INTERNAL_VALIDATION"
+        ),
         "supervised_candidate_products": sum(
             p.get("label_candidates", 1) > 0 for p in data.products
         ),
@@ -512,3 +623,93 @@ def profile(config_path, prepared):
         "output_shapes": [list(v["mask_logits"].shape) for v in result["views"]],
         "model_config": c["model"],
     }
+
+
+def profile_step_breakdown(config_path, prepared, steps=5, destination=None):
+    """학습 step의 구간별 시간을 실측합니다. 최적화 주장이 아니라 측정이 목적입니다.
+
+    데이터 로딩/디코딩, forward, loss, backward, gradient 집계, optimizer, checkpoint,
+    validation을 분리해 잰다. gradient checkpointing과 thread 수의 영향도 비교할 수 있습니다.
+    """
+    c = config_load(config_path)
+    setup(c["seed"], c["threads"])
+    device = c.get("device", "cpu")
+    data = SpatialDataset(prepared)
+    model = MVSCN(**c["model"]).to(device)
+    opt = torch.optim.AdamW(
+        model.parameters(), lr=c["lr"], weight_decay=c.get("weight_decay", 0.01)
+    )
+    rows = []
+    for step in range(steps):
+        index = schedule_index(data, step)
+        timing = {}
+        t0 = time.monotonic()
+        frames = list(data.iter_views(index))
+        timing["data_load_decode"] = time.monotonic() - t0
+        labels = [
+            {k: v for k, v in frame.items() if k not in ["image", "heat", "heat_valid"]}
+            for frame in frames
+        ]
+
+        def stream(material=frames):
+            for frame in material:
+                yield {k: frame[k].to(device) for k in ["image", "roi", "heat"]}
+
+        category = torch.tensor([data.products[index]["category_id"]], device=device)
+        t0 = time.monotonic()
+        result = model(stream(), category, execution=c.get("execution", "sequential"))
+        timing["forward"] = time.monotonic() - t0
+        t0 = time.monotonic()
+        total, _ = spatial_losses(
+            result,
+            labels,
+            c["loss_weights"],
+            c.get("coordinate_supervision", "none"),
+            False,
+            c.get("loss_options"),
+        )
+        timing["loss"] = time.monotonic() - t0
+        t0 = time.monotonic()
+        total.backward()
+        timing["backward"] = time.monotonic() - t0
+        t0 = time.monotonic()
+        gradients(model)
+        timing["gradient_audit"] = time.monotonic() - t0
+        t0 = time.monotonic()
+        opt.step()
+        opt.zero_grad(set_to_none=True)
+        timing["optimizer"] = time.monotonic() - t0
+        rows.append(timing)
+    # checkpoint/validation 비용은 별도로 한 번씩 잰다.
+    t0 = time.monotonic()
+    checkpoint_save(
+        Path(prepared) / "profile_probe_ckpt.pt",
+        model,
+        opt,
+        torch.optim.lr_scheduler.LambdaLR(opt, lambda _: 1.0),
+        torch.amp.GradScaler("cuda", enabled=False),
+        c,
+        prepared,
+        steps,
+        {},
+        "PROFILE",
+    )
+    ckpt_seconds = time.monotonic() - t0
+    (Path(prepared) / "profile_probe_ckpt.pt").unlink(missing_ok=True)
+    t0 = time.monotonic()
+    evaluate(model, SpatialDataset(prepared, "internal_validation"), device, 2)
+    valid_seconds = time.monotonic() - t0
+    phases = list(rows[0].keys())
+    summary = {
+        "config": str(config_path),
+        "threads": c["threads"],
+        "gradient_checkpointing": c["model"].get("gradient_checkpointing", False),
+        "steps": steps,
+        "mean_seconds": {phase: float(np.mean([r[phase] for r in rows])) for phase in phases},
+        "checkpoint_save_seconds": ckpt_seconds,
+        "validation_2products_seconds": valid_seconds,
+        "note": "data_load_decode는 iter_views 전체(읽기/디코딩/448 변환/prior 정렬)입니다.",
+    }
+    if destination:
+        dump(destination, summary)
+    return summary

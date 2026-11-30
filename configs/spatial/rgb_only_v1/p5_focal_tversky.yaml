@@ -1,0 +1,33 @@
+# 실제 RGB3채널만 사용합니다. 기존P0~P6/D0~D6와 별도 실험군입니다.
+stage: 1
+strict_rgb_only: true
+roi_policy: none
+auto_pos_weight: true
+device: cpu
+threads: 2
+seed: 42
+image_size: 448
+lr: 0.003
+weight_decay: 0.0
+max_steps: 30
+max_epochs: 200
+max_seconds: 180
+rss_limit_mb: 3072
+min_available_mb: 1536
+checkpoint_interval: 100
+checkpoint_best: false
+validation_products: 6
+loss_weights:
+  mask: 1.0
+loss_options:
+  preset: focal_tversky
+model:
+  base: 8
+  max_channels: 128
+  roi_input: false
+  coordinate_input: false
+  view_embedding: true
+  fusion: gated
+  highres_skip: true
+  gradient_checkpointing: false
+run: runs/spatial/rgb_only_v1/p5_focal_tversky

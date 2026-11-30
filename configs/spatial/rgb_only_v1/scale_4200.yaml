@@ -1,0 +1,40 @@
+# 사용자 직접 실행용. 미승인 후보/학습제품수/고정 독립Validation 검사를 통과해야 합니다.
+stage: 1
+strict_rgb_only: true
+roi_policy: none
+auto_pos_weight: true
+device: cpu
+threads: 2
+seed: 42
+image_size: 448
+lr: 0.0002
+weight_decay: 0.0
+max_steps: 100000
+max_epochs: 5
+max_seconds: 14400
+rss_limit_mb: 3072
+min_available_mb: 1536
+checkpoint_interval: 100
+checkpoint_best: false
+validation_products: 60
+loss_weights:
+  mask: 1.0
+loss_options:
+  preset: weighted_bce_dice
+model:
+  base: 8
+  max_channels: 128
+  roi_input: false
+  coordinate_input: false
+  view_embedding: false
+  fusion: none
+  highres_skip: false
+  gradient_checkpointing: false
+run: runs/spatial/rgb_scaled_v1/n4200
+train_subset: artifacts/spatial/rgb_roi_v1/scaling/train_4200.json
+eval_subset: artifacts/spatial/rgb_roi_v1/scaling/validation_fixed.json
+train_product_count: 4200
+require_approved_manifest: true
+approval_file: manifests/common30k_v1/approval.json
+
+blocked_by_fixed_holdout: true

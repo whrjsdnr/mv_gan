@@ -1,0 +1,40 @@
+accumulation: 1
+approximate_consistency: false
+checkpoint_interval: 100
+coordinate_supervision: none
+device: cpu
+execution: sequential
+image_size: 448
+loss_weights:
+  consistency: 0.0
+  coordinate: 0.0
+  dice: 1.0
+  mask: 1.0
+  morphology: 0.0
+  roi: 0.0
+  spatial: 0.2
+  visibility: 0.2
+lr: 0.0002
+max_epochs: 50
+max_seconds: 3600
+max_steps: 500
+min_available_mb: 1536
+model:
+  attention: false
+  base: 16
+  coordinate_head: true
+  fusion: gated
+  gradient_checkpointing: true
+  heat_mode: cnn
+  max_channels: 128
+  morphology_mode: none
+  view_embedding: true
+  visibility_head: true
+require_common_train: false
+rss_limit_mb: 3072
+run: runs/spatial/e3_base16
+seed: 42
+task: OBSERVED_RGB_DEFECT_LOCALIZATION_NOT_NORMAL_PLACEMENT
+threads: 4
+validation_products: 2
+weight_decay: 0.01

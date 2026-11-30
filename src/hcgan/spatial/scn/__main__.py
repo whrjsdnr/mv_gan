@@ -76,6 +76,46 @@ def parser():
     a = s.add_parser("export-model")
     a.add_argument("--checkpoint", required=True)
     a.add_argument("--output", required=True)
+    a = s.add_parser("diagnose")
+    a.add_argument("--prepared", required=True)
+    a.add_argument("--checkpoint", action="append", required=True)
+    a.add_argument("--output", required=True)
+    a.add_argument("--max-products", type=int)
+    a.add_argument(
+        "--split",
+        choices=["train", "internal_validation", "both"],
+        default="both",
+    )
+    a = s.add_parser("visualize")
+    a.add_argument("--prepared", required=True)
+    a.add_argument("--checkpoint", required=True)
+    a.add_argument("--product-id", required=True)
+    a.add_argument("--split", choices=["train", "internal_validation"], default="train")
+    a.add_argument("--threshold", type=float, default=0.5)
+    a.add_argument("--output", required=True)
+    a = s.add_parser("term-gradients")
+    a.add_argument("--prepared", required=True)
+    a.add_argument("--checkpoint", required=True)
+    a.add_argument("--products", type=int, default=3)
+    a.add_argument("--output", required=True)
+    a = s.add_parser("overfit-cause")
+    a.add_argument("--prepared", required=True)
+    a.add_argument("--checkpoint", required=True)
+    a.add_argument("--max-products", type=int)
+    a.add_argument("--output", required=True)
+    a = s.add_parser("stage1-train")
+    a.add_argument("--prepared", required=True)
+    a.add_argument("--config", required=True)
+    a.add_argument("--run")
+    a.add_argument("--resume")
+    a.add_argument("--max-steps", type=int)
+    a.add_argument("--max-seconds", type=float)
+    a = s.add_parser("rgb-audit")
+    a.add_argument("--prepared", required=True)
+    a.add_argument("--checkpoint", required=True)
+    a.add_argument("--split", choices=["train", "internal_validation"], default="internal_validation")
+    a.add_argument("--max-products", type=int)
+    a.add_argument("--output", required=True)
     a = s.add_parser("sample")
     a.add_argument("--prepared", required=True)
     a.add_argument("--product-id", required=True)
@@ -94,6 +134,10 @@ def parser():
     a.add_argument("--scale", type=float, default=1.0)
     a.add_argument("--angle", type=float, default=0.0)
     a.add_argument("--operation", choices=["erode", "dilate", "skeleton"])
+    a.add_argument("--seed", type=int, default=42)
+    a = s.add_parser("common30k")
+    a.add_argument("--source", required=True)
+    a.add_argument("--output", required=True)
     a.add_argument("--seed", type=int, default=42)
     return p
 
@@ -196,6 +240,8 @@ def main():
                 model,
                 SpatialDataset(a.prepared, "internal_validation"),
                 max_products=a.max_products,
+                weights=ck["config"].get("loss_weights"),
+                options=ck["config"].get("loss_options"),
             )
             dump(a.output, result)
         elif a.command in ["generate", "export-conditions"]:
@@ -214,6 +260,55 @@ def main():
                 a.visibility_confidence,
                 a.threshold,
                 a.allow_uncalibrated_proposals,
+            )
+        elif a.command == "diagnose":
+            from .diagnose import compare_checkpoints
+
+            splits = ("train", "internal_validation") if a.split == "both" else (a.split,)
+            result = compare_checkpoints(
+                a.checkpoint, a.prepared, a.output, max_products=a.max_products, splits=splits
+            )
+            result["splits_measured"] = list(splits)
+        elif a.command == "visualize":
+            import torch
+
+            from .data import SpatialDataset
+            from .diagnose import visualize_product
+            from .model import MVSCN
+            from .training import restore
+
+            ck = torch.load(a.checkpoint, map_location="cpu", weights_only=False)
+            model = MVSCN(**ck["config"]["model"])
+            restore(a.checkpoint, model, c=ck["config"], prepared=a.prepared)
+            data = SpatialDataset(a.prepared, a.split)
+            index = next(
+                (i for i, p in enumerate(data.products) if p["product_id"] == a.product_id), None
+            )
+            if index is None:
+                raise ValueError(f"제품이 {a.split}에 없습니다: {a.product_id}")
+            result = visualize_product(model, data, index, a.output, a.threshold)
+            dump(Path(a.output) / "visualize.json", result)
+        elif a.command == "term-gradients":
+            from .diagnose import gradient_report
+
+            result = gradient_report(a.checkpoint, a.prepared, a.output, products=a.products)
+        elif a.command == "overfit-cause":
+            from .diagnose import overfitting_cause
+
+            result = overfitting_cause(
+                a.checkpoint, a.prepared, a.output, max_products=a.max_products
+            )
+        elif a.command == "stage1-train":
+            from .stage1 import train_stage1
+
+            result = train_stage1(
+                a.config, a.prepared, a.run, a.resume, a.max_steps, a.max_seconds
+            )
+        elif a.command == "rgb-audit":
+            from .rgb_audit import rgb_dependency_audit
+
+            result = rgb_dependency_audit(
+                a.checkpoint, a.prepared, a.output, a.split, a.max_products
             )
         elif a.command == "export-model":
             import torch
@@ -248,6 +343,10 @@ def main():
             result = sample_condition(
                 a.prepared, a.product_id, a.view, a.source_mask, a.policy, a.output, a.seed
             )
+        elif a.command == "common30k":
+            from .common30k import build_common30k
+
+            result = build_common30k(a.source, a.output, a.seed)
         elif a.command == "morphology":
             from .conditions import morphology_condition
 

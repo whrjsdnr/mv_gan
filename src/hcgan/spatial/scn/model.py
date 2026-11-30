@@ -36,24 +36,37 @@ class SeparableBlock(nn.Module):
 
 
 class ImageSpatialEncoder(nn.Module):
-    """RGB3+ROI1+정규좌표2를448에서 바로 읽습니다. 작은 위치 정보는 고해상도 skip으로 보존합니다."""
+    """RGB3+ROI1+정규좌표2를448에서 바로 읽습니다. 작은 위치 정보는 고해상도 skip으로 보존합니다.
 
-    def __init__(self, base=8, max_channels=128):
+    기본값은 기존6채널을 유지합니다. roi_input=False이면5채널, coordinate_input도False이면RGB3채널입니다. ROI를 정답 복사 없이
+    RGB에서 예측하게 할 때 사용합니다.
+    """
+
+    def __init__(self, base=8, max_channels=128, roi_input=True, coordinate_input=True):
         super().__init__()
+        self.roi_input = roi_input
+        self.coordinate_input = coordinate_input
+        in_channels = 3 + int(roi_input) + 2 * int(coordinate_input)
         self.widths = [min(base * 2**i, max_channels) for i in range(5)]
-        self.high = nn.Sequential(nn.Conv2d(6, base, 1), normalization(base), nn.SiLU())
+        self.high = nn.Sequential(nn.Conv2d(in_channels, base, 1), normalization(base), nn.SiLU())
         self.stem = nn.Sequential(
-            nn.Conv2d(6, base, 3, 2, 1, bias=False), normalization(base), nn.SiLU()
+            nn.Conv2d(in_channels, base, 3, 2, 1, bias=False), normalization(base), nn.SiLU()
         )
         self.down = nn.ModuleList(
             [SeparableBlock(self.widths[i], self.widths[i + 1], 2) for i in range(4)]
         )
 
-    def forward(self, image, roi):
-        if image.shape[-2:] != (448, 448) or roi.shape[-2:] != (448, 448):
+    def forward(self, image, roi=None):
+        if image.shape[-2:] != (448, 448):
             raise ValueError("MV-SCN 전체 제품 입력은448×448이어야 합니다.")
-        xy = coordinate_channels(image.device).expand(image.shape[0], -1, -1, -1)
-        x = torch.cat([image, roi, xy], 1)
+        parts = [image]
+        if self.roi_input:
+            if roi is None or roi.shape[-2:] != (448, 448):
+                raise ValueError("ROI 입력이 필요합니다.")
+            parts.append(roi)
+        if self.coordinate_input:
+            parts.append(coordinate_channels(image.device).expand(image.shape[0], -1, -1, -1))
+        x = torch.cat(parts, 1)
         high = self.high(x)
         x = self.stem(x)
         features = [x]
@@ -174,9 +187,16 @@ class CrossViewSpatialFusion(nn.Module):
 
 
 class SpatialConditionDecoder(nn.Module):
-    """14→28→56→112→224→448. 각 시점 자체 skip과 원본448 특징을 함께 사용합니다."""
+    """14→28→56→112→224→448. 각 시점 자체 skip과 원본448 특징을 함께 사용합니다.
 
-    def __init__(self, widths, base):
+    highres_skip은448에서 한 번 더 원본 고해상도 특징을 융합합니다. defect_branch는
+    224 해상도의 불량 전용 분기를 mask logit에 더합니다. deep_supervision은 56/112의
+    보조 logit을 반환해 학습 신호를 중간 해상도에도 전달합니다.
+    """
+
+    def __init__(
+        self, widths, base, highres_skip=False, defect_branch=False, deep_supervision=False
+    ):
         super().__init__()
         self.blocks = nn.ModuleList(
             [SeparableBlock(widths[i + 1] + widths[i], widths[i]) for i in [3, 2, 1, 0]]
@@ -184,9 +204,22 @@ class SpatialConditionDecoder(nn.Module):
         self.high = SeparableBlock(base * 2, base)
         self.mask_head = nn.Conv2d(base, 1, 1)
         self.spatial_head = nn.Conv2d(base, 1, 1)
+        self.refine = SeparableBlock(base * 2, base) if highres_skip else None
+        self.defect = (
+            nn.Sequential(SeparableBlock(widths[0], base), nn.Conv2d(base, 1, 1))
+            if defect_branch
+            else None
+        )
+        # deep supervision 보조 head: 56(widths[2])과112(widths[1]) 중간 특징을 지도합니다.
+        self.aux = (
+            nn.ModuleList([nn.Conv2d(widths[2], 1, 1), nn.Conv2d(widths[1], 1, 1)])
+            if deep_supervision
+            else None
+        )
 
-    def forward(self, x, features):
+    def forward(self, x, features, return_features=False):
         high, *skips = features
+        middle = []
         for block, skip in zip(self.blocks, reversed(skips[:-1])):
             x = block(
                 torch.cat(
@@ -199,12 +232,23 @@ class SpatialConditionDecoder(nn.Module):
                     1,
                 )
             )
+            middle.append(x)  # 28/56/112/224 순서
         x = self.high(
             torch.cat(
                 [F.interpolate(x, size=(448, 448), mode="bilinear", align_corners=False), high], 1
             )
         )
-        return self.mask_head(x), self.spatial_head(x)
+        if self.refine is not None:
+            x = x + self.refine(torch.cat([x, high], 1))
+        mask = self.mask_head(x)
+        if self.defect is not None:
+            mask = mask + F.interpolate(
+                self.defect(middle[3]), size=(448, 448), mode="bilinear", align_corners=False
+            )
+        aux = [head(f) for head, f in zip(self.aux, [middle[1], middle[2]])] if self.aux else []
+        if return_features:
+            return mask, self.spatial_head(x), aux, x
+        return mask, self.spatial_head(x), aux
 
 
 class ProbeDecoder(nn.Module):
@@ -235,6 +279,9 @@ class MVSCN(nn.Module):
         attention=False,
         gradient_checkpointing=False,
         decoder_mode="skip",
+        highres_skip=False,
+        defect_branch=False,
+        deep_supervision=False,
     ):
         super().__init__()
         self.gradient_checkpointing = gradient_checkpointing
@@ -258,7 +305,13 @@ class MVSCN(nn.Module):
         if decoder_mode not in ["skip", "probe"]:
             raise ValueError("decoder_mode는 skip/probe입니다.")
         self.decoder = (
-            SpatialConditionDecoder(self.image_encoder.widths, base)
+            SpatialConditionDecoder(
+                self.image_encoder.widths,
+                base,
+                highres_skip=highres_skip,
+                defect_branch=defect_branch,
+                deep_supervision=deep_supervision,
+            )
             if decoder_mode == "skip"
             else ProbeDecoder(c)
         )
@@ -345,11 +398,11 @@ class MVSCN(nn.Module):
         for j, (x, levels) in enumerate(zip(features, cached)):
             x = self.join(torch.cat([x, common[:, :, None, None].expand_as(x)], 1))
             if self.gradient_checkpointing and self.training:
-                mask_logits, spatial_logits = checkpoint(
-                    self.decoder, x, levels, use_reentrant=False
-                )
+                decoded = checkpoint(self.decoder, x, levels, use_reentrant=False)
             else:
-                mask_logits, spatial_logits = self.decoder(x, levels)
+                decoded = self.decoder(x, levels)
+            mask_logits, spatial_logits = decoded[0], decoded[1]
+            aux_masks = list(decoded[2]) if len(decoded) > 2 else []
             vector = x.mean((2, 3))
             vis = (
                 self.visibility(vector).squeeze(-1)
@@ -366,6 +419,7 @@ class MVSCN(nn.Module):
                 {
                     "mask_logits": mask_logits,
                     "spatial_logits": spatial_logits,
+                    "aux_mask_logits": aux_masks,
                     "visibility_logit": vis,
                     "visibility_probability": probability,
                     "visibility_confidence": 1 - entropy,

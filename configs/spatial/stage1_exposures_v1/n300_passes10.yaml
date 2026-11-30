@@ -1,0 +1,39 @@
+stage: 1
+strict_rgb_only: true
+roi_policy: none
+device: cpu
+threads: 2
+seed: 42
+image_size: 448
+lr: 0.0002
+weight_decay: 0.0
+max_steps: 3000
+max_seconds: 14400
+max_epochs: 10
+rss_limit_mb: 3072
+min_available_mb: 1536
+checkpoint_interval: 100
+checkpoint_best: false
+validation_products: 60
+loss_weights:
+  mask: 1.0
+sampling_policy: product_epoch
+model:
+  base: 8
+  max_channels: 128
+  roi_input: false
+  coordinate_input: false
+  view_embedding: false
+  fusion: none
+  highres_skip: false
+  gradient_checkpointing: false
+experiment_scope: PENDING_APPROVED_MANIFEST_EXPOSURE_COMPARISON
+train_subset: artifacts/spatial/scn/scaling/train_300.json
+eval_subset: artifacts/spatial/scn/scaling/validation_60.json
+train_product_count: 300
+require_approved_manifest: true
+approval_file: manifests/common30k_v1/approval.json
+loss_options:
+  preset: weighted_bce_dice
+  pos_weight: 10
+run: runs/spatial/stage1_exposures/n300_passes10

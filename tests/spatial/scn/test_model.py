@@ -165,3 +165,75 @@ def test_heatmap_and_morphology_encoders(mode):
         )
     with pytest.raises(ValueError, match="불량 ID"):
         encoder(torch.zeros(1, 10), torch.ones(1, 1, 64, 64), torch.tensor([111]))
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        {"highres_skip": True},
+        {"defect_branch": True},
+        {"deep_supervision": True},
+        {"highres_skip": True, "defect_branch": True, "deep_supervision": True},
+    ],
+)
+def test_decoder_ablation_options_keep_448_contract(options):
+    """ablation 옵션은448 출력 계약을 바꾸지 않고 보조 logit만 추가합니다."""
+    model = MVSCN(base=8, max_channels=32, **options)
+    result = model(views(), torch.tensor([2]))
+    view = result["views"][0]
+    assert view["mask_logits"].shape == (1, 1, 448, 448)
+    if options.get("deep_supervision"):
+        assert [a.shape[-2:] for a in view["aux_mask_logits"]] == [(56, 56), (112, 112)]
+        loss, terms = spatial_losses(
+            result, labels(), {"mask": 1.0}, options={"deep_supervision_weight": 0.5}
+        )
+        assert float(terms["deep_supervision"].detach()) > 0
+        loss.backward()
+    else:
+        assert view["aux_mask_logits"] == []
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        {"mask": {"type": "bce", "pos_weight": 118.358}},
+        {"mask": {"type": "focal", "gamma": 2.0, "alpha": 0.25}},
+        {"mask": {"type": "bce", "pos_weight": 118.358}, "region": {"type": "tversky"}},
+        {"region": {"type": "tversky", "alpha": 0.3, "beta": 0.7}},
+    ],
+)
+def test_loss_variants_have_finite_gradients(options):
+    """Weighted BCE/Focal/Tversky 변형도 실제 그래프에서 유한한 Gradient를 가집니다."""
+    model = MVSCN(base=8, max_channels=32, decoder_mode="probe")
+    result = model(views(), torch.tensor([0]))
+    loss, terms = spatial_losses(result, labels(), {"mask": 1.0, "dice": 1.0}, options=options)
+    assert torch.isfinite(loss) and float(terms["mask"].detach()) > 0
+    loss.backward()
+    assert any(p.grad is not None and p.grad.abs().sum() > 0 for p in model.parameters())
+
+
+def test_loss_options_reject_extreme_or_invalid_values():
+    model = MVSCN(base=8, max_channels=32, decoder_mode="probe")
+    result = model(views(), torch.tensor([0]))
+    with pytest.raises(ValueError, match="pos_weight"):
+        spatial_losses(result, labels(), {"mask": 1.0}, options={"mask": {"pos_weight": 0}})
+    with pytest.raises(ValueError, match="pos_weight"):
+        spatial_losses(result, labels(), {"mask": 1.0}, options={"mask": {"pos_weight": 10001}})
+    with pytest.raises(ValueError, match="mask loss"):
+        spatial_losses(result, labels(), {"mask": 1.0}, options={"mask": {"type": "unknown"}})
+    with pytest.raises(ValueError, match="region loss"):
+        spatial_losses(result, labels(), {"dice": 1.0}, options={"region": {"type": "unknown"}})
+
+
+def test_empty_mask_dice_and_tversky_push_probability_down():
+    """빈 정답 마스크는 영역 손실이 예측 확률을0으로 누르는 항이 됨을 수치로 확인합니다."""
+    from hcgan.spatial.scn.losses import region_overlap_loss
+
+    prob = torch.full((1, 1, 8, 8), 0.5, requires_grad=True)
+    empty = torch.zeros(1, 1, 8, 8)
+    for options in [{"type": "dice"}, {"type": "tversky", "alpha": 0.3, "beta": 0.7}]:
+        loss = region_overlap_loss(prob, empty, options).mean()
+        assert float(loss.detach()) > 0
+        loss.backward()
+        assert (prob.grad > 0).all()
+        prob.grad = None

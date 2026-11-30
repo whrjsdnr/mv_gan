@@ -1,0 +1,119 @@
+{
+  "records": [
+    {
+      "products": 100,
+      "passes": 1,
+      "planned_optimizer_steps": 100,
+      "theoretical_mean_exposure": 1,
+      "actual_visits": "NOT_RUN",
+      "fixed_validation_sha256": "3d3938a012b5cb463cdab12c47c2d5887294b36a01dd124127ed9372e70aa4a6",
+      "config": "/home/geonug/gan/configs/spatial/stage1_exposures_v1/n100_passes1.yaml"
+    },
+    {
+      "products": 100,
+      "passes": 3,
+      "planned_optimizer_steps": 300,
+      "theoretical_mean_exposure": 3,
+      "actual_visits": "NOT_RUN",
+      "fixed_validation_sha256": "3d3938a012b5cb463cdab12c47c2d5887294b36a01dd124127ed9372e70aa4a6",
+      "config": "/home/geonug/gan/configs/spatial/stage1_exposures_v1/n100_passes3.yaml"
+    },
+    {
+      "products": 100,
+      "passes": 5,
+      "planned_optimizer_steps": 500,
+      "theoretical_mean_exposure": 5,
+      "actual_visits": "NOT_RUN",
+      "fixed_validation_sha256": "3d3938a012b5cb463cdab12c47c2d5887294b36a01dd124127ed9372e70aa4a6",
+      "config": "/home/geonug/gan/configs/spatial/stage1_exposures_v1/n100_passes5.yaml"
+    },
+    {
+      "products": 100,
+      "passes": 10,
+      "planned_optimizer_steps": 1000,
+      "theoretical_mean_exposure": 10,
+      "actual_visits": "NOT_RUN",
+      "fixed_validation_sha256": "3d3938a012b5cb463cdab12c47c2d5887294b36a01dd124127ed9372e70aa4a6",
+      "config": "/home/geonug/gan/configs/spatial/stage1_exposures_v1/n100_passes10.yaml"
+    },
+    {
+      "products": 300,
+      "passes": 1,
+      "planned_optimizer_steps": 300,
+      "theoretical_mean_exposure": 1,
+      "actual_visits": "NOT_RUN",
+      "fixed_validation_sha256": "3d3938a012b5cb463cdab12c47c2d5887294b36a01dd124127ed9372e70aa4a6",
+      "config": "/home/geonug/gan/configs/spatial/stage1_exposures_v1/n300_passes1.yaml"
+    },
+    {
+      "products": 300,
+      "passes": 3,
+      "planned_optimizer_steps": 900,
+      "theoretical_mean_exposure": 3,
+      "actual_visits": "NOT_RUN",
+      "fixed_validation_sha256": "3d3938a012b5cb463cdab12c47c2d5887294b36a01dd124127ed9372e70aa4a6",
+      "config": "/home/geonug/gan/configs/spatial/stage1_exposures_v1/n300_passes3.yaml"
+    },
+    {
+      "products": 300,
+      "passes": 5,
+      "planned_optimizer_steps": 1500,
+      "theoretical_mean_exposure": 5,
+      "actual_visits": "NOT_RUN",
+      "fixed_validation_sha256": "3d3938a012b5cb463cdab12c47c2d5887294b36a01dd124127ed9372e70aa4a6",
+      "config": "/home/geonug/gan/configs/spatial/stage1_exposures_v1/n300_passes5.yaml"
+    },
+    {
+      "products": 300,
+      "passes": 10,
+      "planned_optimizer_steps": 3000,
+      "theoretical_mean_exposure": 10,
+      "actual_visits": "NOT_RUN",
+      "fixed_validation_sha256": "3d3938a012b5cb463cdab12c47c2d5887294b36a01dd124127ed9372e70aa4a6",
+      "config": "/home/geonug/gan/configs/spatial/stage1_exposures_v1/n300_passes10.yaml"
+    },
+    {
+      "products": 1000,
+      "passes": 1,
+      "planned_optimizer_steps": 1000,
+      "theoretical_mean_exposure": 1,
+      "actual_visits": "NOT_RUN",
+      "fixed_validation_sha256": "3d3938a012b5cb463cdab12c47c2d5887294b36a01dd124127ed9372e70aa4a6",
+      "config": "/home/geonug/gan/configs/spatial/stage1_exposures_v1/n1000_passes1.yaml"
+    },
+    {
+      "products": 1000,
+      "passes": 3,
+      "planned_optimizer_steps": 3000,
+      "theoretical_mean_exposure": 3,
+      "actual_visits": "NOT_RUN",
+      "fixed_validation_sha256": "3d3938a012b5cb463cdab12c47c2d5887294b36a01dd124127ed9372e70aa4a6",
+      "config": "/home/geonug/gan/configs/spatial/stage1_exposures_v1/n1000_passes3.yaml"
+    },
+    {
+      "products": 1000,
+      "passes": 5,
+      "planned_optimizer_steps": 5000,
+      "theoretical_mean_exposure": 5,
+      "actual_visits": "NOT_RUN",
+      "fixed_validation_sha256": "3d3938a012b5cb463cdab12c47c2d5887294b36a01dd124127ed9372e70aa4a6",
+      "config": "/home/geonug/gan/configs/spatial/stage1_exposures_v1/n1000_passes5.yaml"
+    },
+    {
+      "products": 1000,
+      "passes": 10,
+      "planned_optimizer_steps": 10000,
+      "theoretical_mean_exposure": 10,
+      "actual_visits": "NOT_RUN",
+      "fixed_validation_sha256": "3d3938a012b5cb463cdab12c47c2d5887294b36a01dd124127ed9372e70aa4a6",
+      "config": "/home/geonug/gan/configs/spatial/stage1_exposures_v1/n1000_passes10.yaml"
+    }
+  ],
+  "sampling_policy": "product_epoch",
+  "approval": {
+    "status": "UNAPPROVED_LOCAL_CANDIDATE",
+    "manifest_sha256": "97567bf57773df87a68980596eec539a03b054d1545532283c37ad64ac6c3c49",
+    "reason": "해당 SHA에 대한 명시적 승인 기록 없음"
+  },
+  "long_training_executed": false
+}

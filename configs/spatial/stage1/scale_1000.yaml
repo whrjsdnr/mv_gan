@@ -1,0 +1,36 @@
+# Stage 1 데이터 규모 실험 1000제품(P3). pos_weight=공통30K 실측 461.909.
+checkpoint_best: true
+checkpoint_interval: 100
+checkpoint_keep_last: 2
+checkpoint_min_free_mb: 256
+device: cpu
+eval_interval: 100
+eval_subset: artifacts/spatial/scn/scaling/validation_60.json
+image_size: 448
+loss_options:
+  mask:
+    pos_weight: 461.909
+    type: bce
+loss_weights:
+  contrastive: 0.0
+  mask: 1.0
+  recon: 0.0
+  roi: 0.0
+lr: 0.0002
+max_epochs: 50
+max_seconds: 3600
+max_steps: 150
+min_available_mb: 1536
+model:
+  base: 8
+  fusion: gated
+  highres_skip: true
+  view_embedding: true
+rss_limit_mb: 3072
+run: runs/spatial/stage1_scale_1000
+seed: 42
+stage: 1
+threads: 2
+train_subset: artifacts/spatial/scn/scaling/train_1000.json
+validation_products: 60
+weight_decay: 0.01

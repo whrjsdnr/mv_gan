@@ -1,0 +1,36 @@
+# §9-3 단일 불량 이미지 과적합 게이트. pcb/NG/HS/S0001의 C1만 지도.
+checkpoint_best: true
+checkpoint_interval: 100
+checkpoint_keep_last: 2
+checkpoint_min_free_mb: 256
+device: cpu
+eval_interval: 100
+image_size: 448
+loss_options:
+  mask:
+    pos_weight: 118.358
+    type: bce
+loss_weights:
+  contrastive: 0.0
+  mask: 1.0
+  recon: 0.0
+  roi: 0.0
+lr: 0.0002
+max_epochs: 400
+max_seconds: 3600
+max_steps: 200
+min_available_mb: 1536
+model:
+  base: 8
+  fusion: gated
+  highres_skip: false
+  view_embedding: true
+overfit_product_id: pcb/NG/HS/S0001
+overfit_view: C1
+rss_limit_mb: 3072
+run: runs/spatial/stage1_gate_single_image
+seed: 42
+stage: 1
+threads: 2
+validation_products: 6
+weight_decay: 0.01

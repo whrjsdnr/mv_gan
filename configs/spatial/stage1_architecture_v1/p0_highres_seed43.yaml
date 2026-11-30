@@ -1,0 +1,50 @@
+# 수동 실행용. 같은common가중치/고정Validation60/100제품1회노출 비교.
+actual_train_distribution:
+  positive_pixels: 169960
+  valid_pixels: 78675968
+  known_views: 392
+  unknown_views: 108
+  negative_pixels: 78506008
+  actual_ratio: 461.9087314662273
+  products: 100
+  configured_pos_weight: 461.909
+  configured_weight_is_subset_ratio: true
+checkpoint_best: false
+checkpoint_interval: 100
+device: cpu
+effective_train_products: 1
+experiment_scope: DEV_ONLY_100_ARCHITECTURE_QUALITY_NOT_RUN
+image_size: 448
+loss_options:
+  pos_weight: 10.0
+  preset: weighted_bce_dice
+loss_weights:
+  mask: 1.0
+lr: 0.003
+max_epochs: 1
+max_seconds: 240
+max_steps: 100
+min_available_mb: 1536
+model:
+  base: 8
+  coordinate_input: false
+  fusion: none
+  gradient_checkpointing: false
+  highres_skip: true
+  max_channels: 128
+  roi_input: false
+  view_embedding: false
+roi_policy: none
+rss_limit_mb: 3072
+run: runs/spatial/stage1_architecture_v1/p0_highres_seed43
+sampling_policy: product_epoch
+seed: 43
+stage: 1
+strict_rgb_only: true
+threads: 2
+validation_products: 60
+weight_decay: 0.0
+train_subset: artifacts/spatial/scn/scaling/train_100.json
+eval_subset: artifacts/spatial/scn/scaling/validation_60.json
+train_product_count: 100
+matched_common_initialization: true

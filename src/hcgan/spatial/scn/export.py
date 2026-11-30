@@ -309,3 +309,33 @@ def iter_gan_views(inputs):
             "visibility_status": view.visibility_status,
             "coordinate_transform": t,
         }
+
+
+def load_gan_conditions(path, prepared):
+    """공통 B reader의 기존 callback 확장을 써서448 RGB와 숫자 조건을 다시 읽습니다.
+
+    B의 기본 INTER_AREA를 임의 수정하지 않습니다. 반환 input은 기존 계약 객체이며,
+    특징은 별도 sidecar입니다. 실제 GAN forward/학습의 성능을 검증하는 함수는 아닙니다.
+    """
+    from hcgan.adapters.condition_json import load_conditions
+
+    raw = json.loads(Path(path).read_text())
+    product = raw["products"][0]
+    data = SpatialDataset(prepared, product["split"])
+    if raw["manifest_hash"] != data.state["manifest_hash"]:
+        raise ValueError("GAN Export와 준비 데이터 버전이 다릅니다.")
+    index = next(
+        (i for i, p in enumerate(data.products) if p["product_id"] == product["product_id"]), None
+    )
+    if index is None:
+        raise ValueError("Export 원본 제품이 이 split에 없습니다.")
+
+    def load(j):
+        return next(f["image"] for k, f in enumerate(data.iter_views(index)) if k == j)
+
+    inputs = load_conditions(path, load_view=load)
+    metadata_path = Path(path).parent / "metadata.json"
+    metadata = json.loads(metadata_path.read_text())
+    if sha(Path(path).parent / metadata["feature_file"]) != metadata["feature_sha256"]:
+        raise ValueError("공간 특징 sidecar SHA256이 다릅니다.")
+    return inputs, metadata
