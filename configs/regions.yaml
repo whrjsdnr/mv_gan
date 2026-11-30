@@ -1,0 +1,7 @@
+version: proposed-v1
+status: REVIEW_REQUIRED
+coordinate: FULL_IMAGE_NORMALIZED
+rules: []
+# Per-category rules require evidence: category/view/region_id,
+# allowed_defect_classes, forbidden_defect_classes, minimum_area,
+# maximum_area, allowed_orientation, intensity_range; no invented physical rules.

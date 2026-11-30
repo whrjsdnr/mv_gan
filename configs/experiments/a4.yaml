@@ -1,0 +1,31 @@
+{
+  "device": "cpu",
+  "threads": 4,
+  "seed": 42,
+  "patch_size": 128,
+  "batch_size": 1,
+  "steps": 100,
+  "max_seconds": 600,
+  "lr": 0.0002,
+  "rss_limit_mb": 3072,
+  "min_available_mb": 1536,
+  "checkpoint_interval": 50,
+  "accumulation": 1,
+  "adversarial": "non_saturating",
+  "model": {
+    "base": 16,
+    "max_channels": 128,
+    "heat_mode": "encoder",
+    "spade_layers": 2,
+    "alpha": false,
+    "morphology": true
+  },
+  "discriminator": {
+    "base": 16,
+    "max_channels": 128
+  },
+  "loss_weights": {},
+  "run": "runs/a4",
+  "generation_policy": "frequency",
+  "global_discriminator": false
+}

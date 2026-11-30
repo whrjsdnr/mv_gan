@@ -1,0 +1,25 @@
+[project]
+name = "hcgan"
+version = "0.1.0"
+description = "Heatmap-conditioned defect GAN research, with bounded CPU validation"
+requires-python = ">=3.12,<3.13"
+dependencies = ["torch>=2.5", "torchvision>=0.20", "numpy", "opencv-python-headless", "scipy", "scikit-image", "pandas", "matplotlib", "pillow", "pyyaml", "psutil", "tqdm"]
+[project.scripts]
+hcgan = "hcgan.cli:main"
+[dependency-groups]
+dev = ["pytest", "ruff"]
+notebook = ["jupyterlab", "ipykernel"]
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+[tool.ruff]
+line-length = 100
+[tool.pytest.ini_options]
+testpaths = ["tests"]

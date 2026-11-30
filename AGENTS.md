@@ -1,0 +1,12 @@
+# HCGAN workspace rules
+- Write only inside ~/gan. ~/MV, its dataset, ~/agent and all prior experiments are read-only.
+- Never copy the full dataset, alter source labels/splits, fabricate metrics, add remotes or push.
+- No credentials, source data, generated images, arrays, checkpoints or machine-specific paths in Git.
+- Use uv, Python 3.12 and CPU-only torch for local development. No CUDA downloads locally.
+- Bound runs by steps, time, process-tree RSS and available system RAM. Workers=0; no image cache.
+- Separate DEV_ONLY real-data experiments from benchmark experiments. No unpaired pixel L1 target.
+- GT masks are primary location evidence; prediction/GUI heatmaps are separate research assets.
+- Test geometry, UNKNOWN, split leakage, gradients, checkpoints and export. Record actual evidence.
+- Full training requires user approval. CPU development smoke/tiny runs are authorized.
+- Record seed, config/data/taxonomy hashes, Git commit, environment and stop reason per run.
+- CPU results do not validate 8GB GPU fit or physical realism. Maintain STATUS.md honestly.

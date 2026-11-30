@@ -1,0 +1,7 @@
+seed: 42
+base: E0_original
+policies: [E0_original, E1_opencv, E2_gan_random, E3_gan_frequency, E4_gan_rare, E5_gan_unseen, E6_gan_rare_class, E7_custom_hybrid]
+ratios: [0.1, 0.2, 0.3, 0.5]
+control: {same_synthetic_count: true, same_downstream_optimizer_steps: true, same_source_train_products: true}
+status: EXPERIMENT_DESIGN_ONLY
+exclude_from_normal_ad_training: true
