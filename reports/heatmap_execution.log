@@ -1,0 +1,50 @@
+[
+  {
+    "class_id": null,
+    "category": "toothbrush",
+    "view": "C1",
+    "images": 130,
+    "scope": "DEV_ONLY",
+    "known_cells": 2331,
+    "unseen_cells": 1013,
+    "coordinate": "FULL_IMAGE_NORMALIZED",
+    "roi_status": "REVIEW_REQUIRED",
+    "path": "artifacts/heatmaps/toothbrush/C1/maps.npz"
+  },
+  {
+    "class_id": 69,
+    "category": "toothbrush",
+    "view": "C1",
+    "images": 130,
+    "scope": "DEV_ONLY",
+    "known_cells": 2331,
+    "unseen_cells": 1264,
+    "coordinate": "FULL_IMAGE_NORMALIZED",
+    "roi_status": "REVIEW_REQUIRED",
+    "path": "artifacts/heatmaps/toothbrush/C1/class_69/maps.npz"
+  },
+  {
+    "class_id": 70,
+    "category": "toothbrush",
+    "view": "C1",
+    "images": 130,
+    "scope": "DEV_ONLY",
+    "known_cells": 2331,
+    "unseen_cells": 1614,
+    "coordinate": "FULL_IMAGE_NORMALIZED",
+    "roi_status": "REVIEW_REQUIRED",
+    "path": "artifacts/heatmaps/toothbrush/C1/class_70/maps.npz"
+  },
+  {
+    "class_id": 71,
+    "category": "toothbrush",
+    "view": "C1",
+    "images": 130,
+    "scope": "DEV_ONLY",
+    "known_cells": 2331,
+    "unseen_cells": 1509,
+    "coordinate": "FULL_IMAGE_NORMALIZED",
+    "roi_status": "REVIEW_REQUIRED",
+    "path": "artifacts/heatmaps/toothbrush/C1/class_71/maps.npz"
+  }
+]

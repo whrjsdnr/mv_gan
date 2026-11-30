@@ -1,0 +1,62 @@
+[
+  {
+    "command": "hcgan train --config configs/custom_smoke.yaml",
+    "exit_code": 0,
+    "log": "reports/stage_00.log"
+  },
+  {
+    "command": "hcgan profile --device cpu --patch-size 256 --steps 3 --run runs/cpu_256_validation",
+    "exit_code": 0,
+    "log": "reports/stage_01.log"
+  },
+  {
+    "command": "hcgan generate --checkpoint runs/cpu_tiny/checkpoint.pt --policy rare --count 12",
+    "exit_code": 0,
+    "log": "reports/stage_02.log"
+  },
+  {
+    "command": "hcgan quality-check",
+    "exit_code": 0,
+    "log": "reports/stage_03.log"
+  },
+  {
+    "command": "hcgan export-dataset --format coco --include-review",
+    "exit_code": 0,
+    "log": "reports/stage_04.log"
+  },
+  {
+    "command": "hcgan export-dataset --format yolo --include-review",
+    "exit_code": 0,
+    "log": "reports/stage_05.log"
+  },
+  {
+    "command": "hcgan generate --checkpoint runs/cpu_tiny/checkpoint.pt --policy unseen --count 12 --destination artifacts/unseen",
+    "exit_code": 0,
+    "log": "reports/stage_06.log"
+  },
+  {
+    "command": "hcgan generate --checkpoint runs/custom_a6_smoke/checkpoint.pt --policy hybrid --count 4 --destination artifacts/custom",
+    "exit_code": 0,
+    "log": "reports/stage_07.log"
+  },
+  {
+    "command": "hcgan generate --checkpoint runs/custom_a6_smoke/checkpoint.pt --policy novel_morphology --count 4 --destination artifacts/novel",
+    "exit_code": 0,
+    "log": "reports/stage_08.log"
+  },
+  {
+    "command": "hcgan validate-data",
+    "exit_code": 0,
+    "log": "reports/stage_09.log"
+  },
+  {
+    "command": "hcgan profile --device cuda --patch-size 128",
+    "exit_code": 2,
+    "log": "reports/stage_10.log"
+  },
+  {
+    "command": "hcgan profile --device cuda --patch-size 256",
+    "exit_code": 2,
+    "log": "reports/stage_11.log"
+  }
+]

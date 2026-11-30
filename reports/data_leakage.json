@@ -1,0 +1,7 @@
+{
+  "product_overlap": 0,
+  "source_splits": [
+    "train"
+  ],
+  "scope": "DEV_ONLY"
+}

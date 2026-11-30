@@ -1,0 +1,58 @@
+[
+  {
+    "command": "uv run hcgan doctor --help",
+    "exit_code": 0
+  },
+  {
+    "command": "uv run hcgan discover-assets --help",
+    "exit_code": 0
+  },
+  {
+    "command": "uv run hcgan audit-data --help",
+    "exit_code": 0
+  },
+  {
+    "command": "uv run hcgan prepare-data --help",
+    "exit_code": 0
+  },
+  {
+    "command": "uv run hcgan build-heatmaps --help",
+    "exit_code": 0
+  },
+  {
+    "command": "uv run hcgan analyze-morphology --help",
+    "exit_code": 0
+  },
+  {
+    "command": "uv run hcgan validate-data --help",
+    "exit_code": 0
+  },
+  {
+    "command": "uv run hcgan preview-sampling --help",
+    "exit_code": 0
+  },
+  {
+    "command": "uv run hcgan smoke-test --help",
+    "exit_code": 0
+  },
+  {
+    "command": "uv run hcgan profile --help",
+    "exit_code": 0
+  },
+  {
+    "command": "uv run hcgan train --help",
+    "exit_code": 0
+  },
+  {
+    "command": "uv run hcgan generate --help",
+    "exit_code": 0
+  },
+  {
+    "command": "uv run hcgan quality-check --help",
+    "exit_code": 0
+  },
+  {
+    "command": "uv run hcgan export-dataset --help",
+    "exit_code": 0
+  }
+]

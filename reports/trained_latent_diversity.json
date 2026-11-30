@@ -1,0 +1,10 @@
+{
+  "checkpoint": "runs/cpu_pilot_validated/checkpoint.pt",
+  "trained_steps": 500,
+  "fixed_source_and_condition": true,
+  "distinct_latents": 8,
+  "mean_pairwise_masked_rgb_mae": 0.0010232598150261246,
+  "minimum_pairwise_masked_rgb_mae": 5.627798236673698e-05,
+  "maximum_pairwise_masked_rgb_mae": 0.00279877707362175,
+  "interpretation": "Numeric latent sensitivity only; semantic diversity and physical realism unverified"
+}

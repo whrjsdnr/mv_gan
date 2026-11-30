@@ -1,0 +1,7 @@
+{
+  "sample": "artifacts/pilot/rare_42_000000_review.png",
+  "status": "REJECTED",
+  "reviewer": "agent visual inspection",
+  "findings": "Visible cyan/purple chromatic residual and boundary artifact; not acceptable as physically realistic augmentation.",
+  "limitation": "One sample inspected; remaining samples require team review"
+}

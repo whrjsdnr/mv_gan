@@ -1,0 +1,18 @@
+{
+  "requested": 12,
+  "generated": 10,
+  "placement_failures": [
+    {
+      "index": 10,
+      "reason": "No valid full-mask placement for policy unseen"
+    },
+    {
+      "index": 11,
+      "reason": "No valid full-mask placement for policy unseen"
+    }
+  ],
+  "trained_steps": 100,
+  "scope": "DEV_ONLY",
+  "approved": 0,
+  "physical_realism": "MANUAL_REVIEW_REQUIRED"
+}

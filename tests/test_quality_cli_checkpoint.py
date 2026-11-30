@@ -135,3 +135,23 @@ def test_cli_help_and_bad_source():
         text=True,
     )
     assert result.returncode == 2 and "Dataset root missing" in result.stderr
+
+
+def test_memory_guard_and_missing_checkpoint(monkeypatch):
+    monkeypatch.setattr(common, "resources", lambda: {"rss_mb": 4000, "available_mb": 1000})
+    with pytest.raises(MemoryError, match="budget"):
+        common.guard()
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "from hcgan.cli import main; raise SystemExit(main())",
+            "generate",
+            "--checkpoint",
+            "/missing/checkpoint.pt",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 2 and "Trained checkpoint missing" in result.stderr

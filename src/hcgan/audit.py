@@ -58,12 +58,8 @@ def discover(root):
                 continue
             kind = (
                 "GT_MASK"
-                if (
-                    "occupancy" in name
-                    or "presence_heatmaps" in name
-                    or "windows_preserved" in str(p)
-                )
-                else "UNCLASSIFIED"
+                if ("occupancy" in name or "presence_heatmaps" in name)
+                else "ANALYSIS_ASSET"
             )
             if any(x in str(p).lower() for x in ["hvq", "rtdetr", "3d", "surface"]):
                 kind = "MODEL_OR_GUI_REQUIRES_AUDIT"

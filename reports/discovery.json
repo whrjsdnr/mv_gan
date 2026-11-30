@@ -1,0 +1,21 @@
+{
+  "root": "/home/geonug/MV",
+  "candidates": 504,
+  "numeric_arrays": 10,
+  "common_master_manifests": [],
+  "taxonomy_found": true,
+  "excluded": [
+    ".git",
+    ".uv-cache",
+    ".venv",
+    "__pycache__",
+    "checkpoints",
+    "dataset",
+    "model_sources_20261112_v1",
+    "node_modules",
+    "owner_sources_v1",
+    "real-iad-backup",
+    "weights"
+  ],
+  "scope": "MV plus shallow home project-name inspection; no private agent project traversal"
+}

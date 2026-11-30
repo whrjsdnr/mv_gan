@@ -1,0 +1,5 @@
+class_id,category,view,images,scope,known_cells,unseen_cells,coordinate,roi_status,path
+,toothbrush,C1,130,DEV_ONLY,2331,1013,FULL_IMAGE_NORMALIZED,REVIEW_REQUIRED,artifacts/heatmaps/toothbrush/C1/maps.npz
+69.0,toothbrush,C1,130,DEV_ONLY,2331,1264,FULL_IMAGE_NORMALIZED,REVIEW_REQUIRED,artifacts/heatmaps/toothbrush/C1/class_69/maps.npz
+70.0,toothbrush,C1,130,DEV_ONLY,2331,1614,FULL_IMAGE_NORMALIZED,REVIEW_REQUIRED,artifacts/heatmaps/toothbrush/C1/class_70/maps.npz
+71.0,toothbrush,C1,130,DEV_ONLY,2331,1509,FULL_IMAGE_NORMALIZED,REVIEW_REQUIRED,artifacts/heatmaps/toothbrush/C1/class_71/maps.npz

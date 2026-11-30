@@ -48,6 +48,41 @@ def validate_split(d):
         raise ValueError("Invalid view")
 
 
+def validate_patch_split(rows, sources):
+    lookup = sources.set_index("image_path").to_dict("index")
+    for r in rows:
+        for key, product, status in [
+            ("normal_image", "normal_product_id", "OK"),
+            ("defect_image", "defect_product_id", "NG"),
+        ]:
+            p = r[key]
+            if p not in lookup:
+                raise ValueError("Patch references unknown source image")
+            ref = lookup[p]
+            if (
+                ref["split"] != "train"
+                or ref["product_id"] != r[product]
+                or ref["status"] != status
+            ):
+                raise ValueError("Patch product split or label leakage")
+            if ref["category"] != r["category"] or ref["view"] != r["view"]:
+                raise ValueError("Unmatched patch category/view")
+        ref = lookup[r["defect_image"]]
+        if int(ref["class_id"]) != int(r["class_id"]) or ref["mask_path"] != r["mask_path"]:
+            raise ValueError("Patch class/mask mapping mismatch")
+        box = np.asarray(json.loads(r["crop"]), float)
+        if (
+            box.shape != (4,)
+            or not np.isfinite(box).all()
+            or (box != np.floor(box)).any()
+            or (box[:2] < 0).any()
+            or (box[2:] <= box[:2]).any()
+        ):
+            raise ValueError("Invalid patch crop geometry")
+        if "width" in ref and "height" in ref and (box[2] > ref["width"] or box[3] > ref["height"]):
+            raise ValueError("Patch crop exceeds source dimensions")
+
+
 def prepare(
     data_root=DEFAULT_ROOT,
     metadata=DEFAULT_METADATA,
@@ -276,6 +311,7 @@ class PatchDataset(Dataset):
     def __init__(self, size=64):
         self.state = state()
         self.rows = table(ROOT / "manifests/gan_patch_manifest.csv").to_dict("records")
+        validate_patch_split(self.rows, table(ROOT / "manifests/source.csv"))
         self.excluded_for_size = 0
         eligible_path = ROOT / "manifests/patch_size_eligibility.json"
         if eligible_path.exists():

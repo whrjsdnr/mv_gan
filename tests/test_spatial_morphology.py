@@ -101,3 +101,16 @@ def test_region_class_area_and_even_footprint():
     footprint = np.ones((4, 6), bool)
     for x, y in sample(h, "random", footprint, allowed, count=200):
         assert allowed[y - 2 : y + 2, x - 3 : x + 3].all()
+
+
+def test_asymmetric_whole_mask_avoids_roi_hole():
+    h = maps()
+    h["roi_mask"][30:34, 30:34] = False
+    h["occupancy_known"][30:34, 30:34] = 0
+    footprint = np.zeros((7, 5), bool)
+    footprint[1:7, 1] = 1
+    footprint[1, 1:5] = 1
+    for x, y in sample(h, "random", footprint=footprint, count=500):
+        yy, xx = np.nonzero(footprint)
+        assert h["roi_mask"][yy + y - 3, xx + x - 2].all()
+        assert (h["occupancy_known"][yy + y - 3, xx + x - 2] > 0).all()

@@ -159,9 +159,9 @@ def main():
                     )
                 c = yaml.safe_load((ROOT / "configs/cpu_smoke.yaml").read_text())
                 c["device"] = a.device
-                if a.device=="cuda":
-                    c["model"].update(base=32,max_channels=256)
-                    c["discriminator"].update(base=32,max_channels=256)
+                if a.device == "cuda":
+                    c["model"].update(base=32, max_channels=256)
+                    c["discriminator"].update(base=32, max_channels=256)
                 if a.command == "profile":
                     c.update(
                         patch_size=a.patch_size,

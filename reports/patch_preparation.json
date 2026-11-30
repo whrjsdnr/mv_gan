@@ -1,0 +1,206 @@
+{
+  "instances": 156,
+  "patch_pairs": 66,
+  "normal_patch_references": 66,
+  "real_defect_patches": 66,
+  "unique_normal_products": 32,
+  "unique_defect_products": 13,
+  "failures": [
+    {
+      "image_id": "9e192e00b24df7fa",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "b47c0e2204011228",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "78b3f6dcf1810d7e",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "f4f2eae23407fbd4",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "eed0da7e25735622",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "9647bbea942093f0",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "11636b268f5f5fd3",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "f29db4d0b0617b61",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "e820a16d0e8ddab3",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "6ec6364ca8a9a288",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "06e451ee6a6e03b1",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "56c358bc26a4ec18",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "4ff534e198865b5d",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "5558af9c4870f03f",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "3964882332e2e784",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "e85f7cd815da52e1",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "8e1bd6e275b11292",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "e925ce37f461bb68",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "702eb17e7f9f8a0e",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "19f62986287594b6",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "7c755fbed6ddad74",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "642b20b3a56ce7a2",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "becb8e2672034082",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "a286577a3704a006",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "c50b05b4568ae20b",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "d9a6f2c4e9c78729",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "c65bba5c5697aa12",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "d7d6569a1c229c81",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "1dc4d3f71fd535cc",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "c26ecc4bd3ad3867",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "7af0b81fe610ad8d",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "7d7082f310e84eb9",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "7b65fd04bd54e54c",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "c797791a5dd1cec3",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "f5ef5c4e38b902bf",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "cf8d9fbe063bb72a",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "41d421bd857e4954",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "4d28f376bbdcdc6c",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "288ae96c44d9455b",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "b8e3305324328e21",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "e647fbd3971f489e",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "7917f81e7816c501",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "9a08870040a10aed",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "5e20bf862c94fb1e",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "42eb2ebc8ef2cb13",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "d59e73eb35d0ffdb",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "1de2e0e68b498da8",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "304d5b9d2f961e49",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    },
+    {
+      "image_id": "b038d707d5582ea1",
+      "reason": "NO_ROI_COMPATIBLE_NORMAL"
+    }
+  ]
+}

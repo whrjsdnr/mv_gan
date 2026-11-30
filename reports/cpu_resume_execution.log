@@ -1,0 +1,62 @@
+{"step": 60, "loss_g": 0.6907598376274109, "loss_d": 1.4048287868499756, "step_seconds": 0.09290149196749553, "samples_per_second": 10.764089777480441, "generator_gradient_valid": true, "discriminator_gradient_valid": true, "background_mae": 0.0, "rss_mb": 501.8671875, "available_mb": 7165.55859375, "swap_mb": 115.8125, "cpu_percent": 60.5}
+{"step": 70, "loss_g": 0.6705523133277893, "loss_d": 1.401398777961731, "step_seconds": 0.09624681202694774, "samples_per_second": 10.389954523584784, "generator_gradient_valid": true, "discriminator_gradient_valid": true, "background_mae": 0.0, "rss_mb": 502.41796875, "available_mb": 7177.71875, "swap_mb": 115.8125, "cpu_percent": 61.1}
+{"step": 80, "loss_g": 0.7825824022293091, "loss_d": 1.211292028427124, "step_seconds": 0.09135230304673314, "samples_per_second": 10.946631520482079, "generator_gradient_valid": true, "discriminator_gradient_valid": true, "background_mae": 0.0, "rss_mb": 502.6171875, "available_mb": 7170.31640625, "swap_mb": 115.8125, "cpu_percent": 68.5}
+{"step": 90, "loss_g": 0.6813195943832397, "loss_d": 1.3787269592285156, "step_seconds": 0.12896096502663568, "samples_per_second": 7.754284405311789, "generator_gradient_valid": true, "discriminator_gradient_valid": true, "background_mae": 0.0, "rss_mb": 499.875, "available_mb": 7180.25390625, "swap_mb": 115.8125, "cpu_percent": 66.7}
+{"step": 100, "loss_g": 0.7644393444061279, "loss_d": 1.3012809753417969, "step_seconds": 0.09573295200243592, "samples_per_second": 10.445724059303583, "generator_gradient_valid": true, "discriminator_gradient_valid": true, "background_mae": 0.0, "rss_mb": 500.40234375, "available_mb": 7178.87109375, "swap_mb": 115.8125, "cpu_percent": 57.5}
+{
+  "scope": "DEV_ONLY",
+  "steps": 100,
+  "start_step": 50,
+  "stop_reason": "STEP_LIMIT",
+  "duration_seconds": 5.433648458973039,
+  "mean_step_seconds": 0.10632950290222652,
+  "max_rss_mb": 503.1171875,
+  "generator_parameters": 1236612,
+  "discriminator_parameters": 26585,
+  "generator_weight_delta": 347.30844769021496,
+  "discriminator_weight_delta": 72.16432074829936,
+  "reload_max_error": 0.0,
+  "device": "cpu",
+  "threads": 4,
+  "patch_size": 64,
+  "environment": {
+    "os": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python": "3.12.14",
+    "cpu": "x86_64",
+    "logical_cpus": 4,
+    "physical_cpus": 2,
+    "ram_mb": 9946.60546875,
+    "disk_free_gb": 312.8407402038574,
+    "torch": "2.15.0+cpu",
+    "cuda_available": false,
+    "torch_cuda_build": null,
+    "git_commit": "2448200624e1d56a0c1df687affeb26d113f1f6e",
+    "rss_mb": 513.921875,
+    "available_mb": 7161.25,
+    "swap_mb": 115.8125,
+    "cpu_percent": 75.0
+  },
+  "provenance": {
+    "config_hash": "74cb81862c7e8935ea0625d85273b814b4e68be54a49b09c2f7c779fb6934ee5",
+    "manifest_hash": "f02f10fd7f65e5ce533b07ebcc9f8b5805623555fbf08b2d20b0fe5c7c901ae5",
+    "taxonomy_hash": "b8d2b4a9dfc804296440afd3d7d3f1691c8ea1b2c3fc3ee0b1e37dd10fe49f8b",
+    "git_commit": "2448200624e1d56a0c1df687affeb26d113f1f6e"
+  },
+  "peak_allocated_vram_mb": null,
+  "peak_reserved_vram_mb": null,
+  "final_losses": {
+    "step": 100,
+    "loss_g": 0.7644393444061279,
+    "loss_d": 1.3012809753417969,
+    "step_seconds": 0.09573295200243592,
+    "samples_per_second": 10.445724059303583,
+    "generator_gradient_valid": true,
+    "discriminator_gradient_valid": true,
+    "background_mae": 0.0,
+    "rss_mb": 500.40234375,
+    "available_mb": 7178.87109375,
+    "swap_mb": 115.8125,
+    "cpu_percent": 57.5
+  },
+  "realism": "UNVERIFIED; development-only trained generator"
+}

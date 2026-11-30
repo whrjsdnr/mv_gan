@@ -1,0 +1,17 @@
+{
+  "os": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.14",
+  "cpu": "x86_64",
+  "logical_cpus": 4,
+  "physical_cpus": 2,
+  "ram_mb": 9946.60546875,
+  "disk_free_gb": 312.98667907714844,
+  "torch": "2.15.0+cpu",
+  "cuda_available": false,
+  "torch_cuda_build": null,
+  "git_commit": "4cfd57946863f69cf497bd71535125651787fa94",
+  "rss_mb": 272.734375,
+  "available_mb": 6817.5078125,
+  "swap_mb": 113.9921875,
+  "cpu_percent": 55.7
+}

@@ -1,0 +1,9 @@
+{
+  "groups": 4,
+  "scope": "DEV_ONLY",
+  "split": "train ONLY, internal_validation excluded",
+  "grid": 64,
+  "min_known": 5,
+  "count_semantics": "positive=presence count; known=trusted label and candidate surface count",
+  "alignment": "Unregistered normalized original coordinates; manual review required"
+}

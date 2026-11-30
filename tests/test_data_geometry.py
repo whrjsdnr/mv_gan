@@ -96,3 +96,49 @@ def test_resolution_specific_roi_aliasing_regression():
     roi = np.ones_like(mask)
     roi[41, 41] = 0
     assert valid_patch_sizes(mask, roi, [0, 0, 128, 128], (64, 128)) == [64]
+
+
+def test_derived_patch_cannot_cross_internal_validation():
+    from hcgan.data import validate_patch_split
+
+    rows = [
+        {
+            "normal_image": "n",
+            "normal_product_id": "np",
+            "defect_image": "d",
+            "defect_product_id": "dp",
+            "category": "x",
+            "view": "C1",
+            "class_id": 2,
+            "mask_path": "m",
+            "crop": "[0,0,64,64]",
+        }
+    ]
+    d = pd.DataFrame(
+        [
+            {
+                "image_path": "n",
+                "product_id": "np",
+                "split": "train",
+                "status": "OK",
+                "category": "x",
+                "view": "C1",
+                "class_id": 111,
+                "mask_path": "",
+            },
+            {
+                "image_path": "d",
+                "product_id": "dp",
+                "split": "train",
+                "status": "NG",
+                "category": "x",
+                "view": "C1",
+                "class_id": 2,
+                "mask_path": "m",
+            },
+        ]
+    )
+    validate_patch_split(rows, d)
+    d.loc[0, "split"] = "internal_validation"
+    with pytest.raises(ValueError, match="leakage"):
+        validate_patch_split(rows, d)

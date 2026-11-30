@@ -147,8 +147,37 @@ def generate(
                     )
                     > 0
                 )
+        from .regions import allowed_region
+
+        region_config = yaml.safe_load((ROOT / "configs/regions.yaml").read_text())
+        rules = region_config.get("rules", [])
+        region_masks = {}
+        for rule in rules:
+            if rule["category"] == ref["category"] and rule["view"] == ref["view"]:
+                if "mask_path" not in rule:
+                    raise ValueError("Region rule needs a numerical binary mask_path")
+                region = read(ROOT / rule["mask_path"], True) > 0
+                region = __import__("cv2").resize(
+                    region.astype(np.uint8), (nfull.shape[1], nfull.shape[0]), interpolation=0
+                )
+                region_masks[rule["region_id"]] = (
+                    crop_resize(region, json.loads(ref["crop"]), size, True) > 0
+                )
+        allowed, _region_status = allowed_region(
+            roi,
+            region_masks,
+            rules,
+            ref["category"],
+            ref["view"],
+            ref["class_id"],
+            area=float(footprint.sum() / size**2),
+            orientation=0,
+            intensity=0.5,
+        )
         try:
-            x, y = sample(maps, sampling_policy, footprint=footprint, seed=seed + i)[0]
+            x, y = sample(
+                maps, sampling_policy, footprint=footprint, allowed=allowed, seed=seed + i
+            )[0]
         except ValueError as exc:
             failures.append({"index": i, "reason": str(exc)})
             continue
@@ -156,7 +185,7 @@ def generate(
         h, w = footprint.shape
         y0, x0 = y - h // 2, x - w // 2
         target[y0 : y0 + h, x0 : x0 + w] = footprint
-        if (target & ~roi).any():
+        if (target & ~allowed).any():
             raise ValueError("Full placement post-check failed")
         m = torch.tensor(target[None, None], dtype=torch.float32)
         z = torch.randn(1, g.latent)
@@ -284,7 +313,16 @@ def quality_check(destination="artifacts/synthetic"):
         q = inspect(
             normal, fake, mask, roi, r["existing_class_id"], mapping, bool(r["is_novel_defect"])
         )
+        if r.get("manual_quality_status") == "REJECTED":
+            q.update(
+                quality_status="REJECTED",
+                rejection_reason=r.get("manual_rejection_reason", "MANUAL_REJECTED"),
+            )
         qualities.append(dict(synthetic_id=r["synthetic_id"], **q))
+        selection = d.synthetic_id.eq(r["synthetic_id"])
+        d.loc[selection, "quality_status"] = q["quality_status"]
+        d.loc[selection, "rejection_reason"] = q["rejection_reason"]
+    d.to_csv(output(f"{destination}/synthetic_manifest.csv"), index=False)
     pd.DataFrame(qualities).to_csv(
         output(f"{destination}/synthetic_quality_report.csv"), index=False
     )
@@ -347,7 +385,8 @@ def export_dataset(format="coco", destination="artifacts/synthetic", include_rev
                     "names": {v: k for k, v in mapping.items()},
                     "path": "..",
                     "train": "images",
-                    "val": "images",
+                    "val": None,
+                    "validation_status": "EXTERNAL_PRODUCT_DISJOINT_VALIDATION_REQUIRED",
                     "status": "DEV_ONLY_EXPORT_REVIEW",
                 }
             )

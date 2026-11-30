@@ -1,0 +1,9 @@
+{
+  "requested": 12,
+  "generated": 12,
+  "placement_failures": [],
+  "trained_steps": 100,
+  "scope": "DEV_ONLY",
+  "approved": 0,
+  "physical_realism": "MANUAL_REVIEW_REQUIRED"
+}
