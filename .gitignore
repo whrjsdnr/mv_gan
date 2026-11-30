@@ -28,3 +28,15 @@ manifests/patch_size_eligibility.json
 share/
 *.zip
 worktrees/
+
+# 로컬 생성30K 후보와 PC 경로가 포함된 요약은 Git에 넣지 않습니다.
+/manifests/common30k_v1/*.csv
+/manifests/common30k_v1/summary.json
+
+# Training runtime outputs
+/logs/
+*.ckpt
+*.safetensors
+*.db
+*.sqlite
+*.sqlite3
