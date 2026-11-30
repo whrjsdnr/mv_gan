@@ -1,0 +1,29 @@
+......................F................................................. [ 92%]
+......                                                                   [100%]
+=================================== FAILURES ===================================
+_______________ test_actual_fixture_grouping_and_relative_paths ________________
+
+    def test_actual_fixture_grouping_and_relative_paths():
+>       products = load_products()
+                   ^^^^^^^^^^^^^^^
+
+tests/spatial/test_spatial.py:14: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/hcgan/spatial/multiview_dataset.py:237: in load_products
+    result.append(p.validate())
+                  ^^^^^^^^^^^^
+src/hcgan/contracts/types.py:79: in validate
+    require(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+condition = False, message = 'Product ID/path mismatch'
+
+    def require(condition, message):
+        if not condition:
+>           raise ContractError(message)
+E           hcgan.contracts.types.ContractError: Product ID/path mismatch
+
+src/hcgan/contracts/types.py:29: ContractError
+=========================== short test summary info ============================
+FAILED tests/spatial/test_spatial.py::test_actual_fixture_grouping_and_relative_paths
+1 failed, 77 passed in 5.58s

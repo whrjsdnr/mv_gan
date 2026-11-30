@@ -25,3 +25,6 @@ manifests/state.json
 manifests/gan_manifest_sha256.json
 .venv-gpu/
 manifests/patch_size_eligibility.json
+share/
+*.zip
+worktrees/

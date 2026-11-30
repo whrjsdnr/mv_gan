@@ -1,0 +1,26 @@
+{
+  "products": 24,
+  "views": 120,
+  "categories": [
+    "bottle_cap",
+    "pcb",
+    "toothbrush"
+  ],
+  "complete_five_views": true,
+  "train_only": true,
+  "scope": "DEV_ONLY",
+  "case_counts": {
+    "ELONGATED_SHAPE_CANDIDATE": 4,
+    "IRREGULAR_SHAPE_REVIEW_CANDIDATE": 14,
+    "MISSING_OR_UNKNOWN": 9,
+    "MULTIPLE_COMPONENTS": 5,
+    "MULTIPLE_OBSERVED_POSITIVE_VIEWS": 15,
+    "NORMAL_FIVE_VIEW": 6,
+    "ONE_OBSERVED_POSITIVE_VIEW": 3,
+    "SMALL_DEFECT": 6
+  },
+  "limitations": [
+    "ONE_OBSERVED_POSITIVE는 다른 시점의 무결함을 증명하지 않습니다.",
+    "긴 BBox는 스크래치 의미의 확정이 아닙니다. 동일 불량 ID·보정·CAD·깊이 없음."
+  ]
+}

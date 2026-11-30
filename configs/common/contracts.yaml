@@ -1,0 +1,8 @@
+# 두 개발자가 함께 승인하는 계약입니다. 채널 순서를 임의로 바꾸면 안 됩니다.
+version: mv-hcgan-contract-v1
+view_order: [C1, C2, C3, C4, C5]
+heatmap_size: 64
+heatmap_channels: [defect_probability, confidence_map, rare_region_map, unseen_region_map, roi_mask]
+latent_dim: 8
+coordinate_format: XYXY_EXCLUSIVE
+visibility: [VISIBLE, PARTIALLY_VISIBLE, NOT_VISIBLE, UNKNOWN]

@@ -29,3 +29,13 @@ learned Pilot sample has visible color artifacts and is rejected; quality improv
 Multi-category and full-benchmark analysis/training are pending, not claimed complete.
 
 See reports/FINAL_TRAINING_READINESS.md for measured counts, exact commands, limitations and decisions.
+
+
+## MV-HCGAN 팀 준비
+
+- 팀 독립 개발 상태: **READY_FOR_PARALLEL_DEVELOPMENT**. 본 학습 상태는 기존 BLOCKED_BY_MANIFEST 유지.
+- 전체30품목 보존; DEV_ONLY Fixture는3품목24제품120이미지. 실제 GT Fixture 히트맵15개 추가.
+- 공통 계약/lazy 입력/실제 관측 Adapter/명시적 Overlay/독립 CLI·테스트·한글 문서·Codex 프롬프트 준비.
+- 가상 정상 RGB·임의 불량 패치 학습은 일반 실행에서 제외. 숫자 Tensor는 단위시험만 사용.
+- 실제 시점 대응/fusion/MV D/공동손실은 연구 과제로 남겼으며 미구현을 명시함.
+- 상세 검증·역할·제약·공유 ZIP은 reports/TEAM_DEVELOPMENT_READINESS.md 참조.

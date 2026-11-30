@@ -1,0 +1,156 @@
+{
+  "executions": [
+    {
+      "command": "hcgan spatial doctor",
+      "exit_code": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "command": "hcgan spatial analyze-multiview --data-root /home/geonug/MV/dataset",
+      "exit_code": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "command": "hcgan spatial analyze-visibility",
+      "exit_code": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "command": "hcgan spatial analyze-correspondence",
+      "exit_code": 3,
+      "expected": 3,
+      "passed": true
+    },
+    {
+      "command": "hcgan spatial preview-sampling",
+      "exit_code": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "command": "hcgan spatial preview-projection --provider mock --data-root /home/geonug/MV/dataset",
+      "exit_code": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "command": "hcgan spatial export-conditions --provider existing --data-root /home/geonug/MV/dataset",
+      "exit_code": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "command": "hcgan generative doctor",
+      "exit_code": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "command": "hcgan generative validate-input --provider existing --conditions artifacts/team/spatial_conditions.json --data-root /home/geonug/MV/dataset",
+      "exit_code": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "command": "hcgan generative preview --provider existing --generator mock --data-root /home/geonug/MV/dataset",
+      "exit_code": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "command": "hcgan integration validate-contracts --provider existing --data-root /home/geonug/MV/dataset",
+      "exit_code": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "command": "hcgan integration validate-fixtures --data-root /home/geonug/MV/dataset",
+      "exit_code": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "command": "hcgan integration smoke-test --provider existing --generator existing --checkpoint runs/cpu_pilot_validated/checkpoint.pt --data-root /home/geonug/MV/dataset",
+      "exit_code": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "command": "hcgan integration smoke-test --provider real --generator real",
+      "exit_code": 3,
+      "expected": 3,
+      "passed": true
+    },
+    {
+      "command": "hcgan generative validate-input --provider mock",
+      "exit_code": 2,
+      "expected": 2,
+      "passed": true
+    }
+  ],
+  "help": [
+    {
+      "command": "hcgan spatial doctor --help",
+      "exit_code": 0
+    },
+    {
+      "command": "hcgan spatial analyze-multiview --help",
+      "exit_code": 0
+    },
+    {
+      "command": "hcgan spatial analyze-visibility --help",
+      "exit_code": 0
+    },
+    {
+      "command": "hcgan spatial analyze-correspondence --help",
+      "exit_code": 0
+    },
+    {
+      "command": "hcgan spatial preview-sampling --help",
+      "exit_code": 0
+    },
+    {
+      "command": "hcgan spatial preview-projection --help",
+      "exit_code": 0
+    },
+    {
+      "command": "hcgan spatial export-conditions --help",
+      "exit_code": 0
+    },
+    {
+      "command": "hcgan generative doctor --help",
+      "exit_code": 0
+    },
+    {
+      "command": "hcgan generative validate-input --help",
+      "exit_code": 0
+    },
+    {
+      "command": "hcgan generative smoke-test --help",
+      "exit_code": 0
+    },
+    {
+      "command": "hcgan generative train --help",
+      "exit_code": 0
+    },
+    {
+      "command": "hcgan generative preview --help",
+      "exit_code": 0
+    },
+    {
+      "command": "hcgan integration validate-contracts --help",
+      "exit_code": 0
+    },
+    {
+      "command": "hcgan integration validate-fixtures --help",
+      "exit_code": 0
+    },
+    {
+      "command": "hcgan integration smoke-test --help",
+      "exit_code": 0
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+feature,status,source,evidence,remaining
+데이터 로더,VERIFIED,src/hcgan/data.py,실제 CPU 10/100/500 step; 단일 시점만 검증,5시점 제품 lazy adapter 추가
+제품 ID 파싱,PARTIAL,src/hcgan/geometry.py; data.py,기존 선언 제품 분할 유지; 정상 OK/NORMAL ID 별칭 확인,물리 제품 동일성·시점 간 인스턴스 확인
+이미지·마스크 매칭,VERIFIED,src/hcgan/data.py,원본 stem/metadata 및 실제 80 NG BBox 대조,UNKNOWN 유지한 5시점 묶음
+공통 30K 매니페스트,BLOCKED,reports/discovery.json,master_manifest.csv 없음; 기존 v2=151050장,권위 있는 30K suite 수령
+141 클래스,VERIFIED,manifests/taxonomy.json,"111 NG +30 OK, ID 보존",멀티뷰 입력 category/class 의미 검증
+히트맵,PARTIAL,src/hcgan/spatial.py,"DEV_ONLY toothbrush/C1 base1+class3, 64²",최종150개·품목별 5시점 비교
+ROI,PARTIAL,src/hcgan/geometry.py,후보 ROI와 64/128/256 포함 검사; 물리 표면 미검수,부위·가시성·금지 영역 검수
+위치 샘플러,VERIFIED,src/hcgan/spatial.py,6정책·UNKNOWN·전체 마스크·분포·seed 테스트,멀티뷰 공통 조건 연결
+Morphology,PARTIAL,src/hcgan/morphology.py,Bezier/Polyline/Perlin/복합/변형 기능 테스트,형태 파라미터의 물리적 의미·투영
+Generator,VERIFIED,src/hcgan/models.py,실제 CPU G update; 500 step,Shared G 기준선·fusion 비교
+Discriminator,VERIFIED,src/hcgan/models.py,실제 CPU D update; RF31,멀티뷰 D·결측 시점 처리
+Heatmap Encoder,VERIFIED,src/hcgan/models.py,A6 10-step 실제 custom 모듈 시험,멀티뷰 특징 결합
+SPADE,VERIFIED,src/hcgan/models.py,Shape·tiny mask·gradient 및 A6 smoke,시점별/공동 주입 비교
+Residual/Alpha,VERIFIED,src/hcgan/models.py,정상 외부영역 MAE0; RGB change 별도,보이지 않는 시점 보존
+손실 함수,PARTIAL,src/hcgan/losses.py,non-sat 실제학습; LSGAN/WGAN-GP는 단위 gradient 시험,멀티뷰 일관성/가시성 손실
+CPU 학습,VERIFIED,src/hcgan/training.py,128px500step77.9s RSS567MiB; GPU 미검증,제품 batch1 순차/공동 Gradient 비교
+Checkpoint,VERIFIED,src/hcgan/training.py,50→100 replay G/D 차이0,멀티뷰 topology/조건 버전 추가
+합성 생성,PARTIAL,src/hcgan/quality.py,실제 학습 G로 생성; 색 아티팩트 관찰,5시점 제품 합성·질감 개선
+품질 검수,PARTIAL,src/hcgan/quality.py,수치검수·수동 패널·1건 REJECTED,물리 검수·다양성/중복/시점 일관성
+COCO Export,VERIFIED,src/hcgan/quality.py,12장 개발용 export; 기존 ID·RLE,제품 그룹 추적 확장
+YOLO Export,VERIFIED,src/hcgan/quality.py,12장 개발용 export; val=None,제품 train provenance 추가
+시점 대응/투영,MISSING,src/hcgan/spatial/correspondence.py; projection.py,NOT_IMPLEMENTED 명시,개발자 A 핵심 연구
+Cross-view fusion/멀티뷰 손실,MISSING,src/hcgan/generative/feature_fusion.py,NOT_IMPLEMENTED 명시,개발자 B 핵심 연구

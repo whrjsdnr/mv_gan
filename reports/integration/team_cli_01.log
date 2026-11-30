@@ -1,0 +1,11 @@
+{
+  "products": 24,
+  "views": 120,
+  "scope": "DEV_ONLY",
+  "train_only": true,
+  "actual_paths_checked": true,
+  "heatmaps": {
+    "groups": 15,
+    "scope": "DEV_ONLY_REAL_MASKS"
+  }
+}

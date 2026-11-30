@@ -1,0 +1,23 @@
+{
+  "owner": "generative",
+  "environment": {
+    "os": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python": "3.12.14",
+    "cpu": "x86_64",
+    "logical_cpus": 4,
+    "physical_cpus": 2,
+    "ram_mb": 9946.60546875,
+    "disk_free_gb": 312.6219291687012,
+    "torch": "2.15.0+cpu",
+    "cuda_available": false,
+    "torch_cuda_build": null,
+    "git_commit": "83775de5c28b65d94a57812cd6d2aa0e23d462d5",
+    "rss_mb": 316.421875,
+    "available_mb": 7085.8203125,
+    "swap_mb": 119.7734375,
+    "cpu_percent": 31.2
+  },
+  "contract_version": "mv-hcgan-contract-v1",
+  "spatial_real": "NOT_IMPLEMENTED",
+  "multiview_generator_real": "NOT_IMPLEMENTED"
+}

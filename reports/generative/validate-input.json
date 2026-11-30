@@ -1,0 +1,14 @@
+{
+  "status": "VALID",
+  "provider": "existing",
+  "logical_shape": "[B,5,3,H,W]",
+  "lazy": true,
+  "heatmap_channels": [
+    "defect_probability",
+    "confidence_map",
+    "rare_region_map",
+    "unseen_region_map",
+    "roi_mask"
+  ],
+  "latent_dim": 8
+}

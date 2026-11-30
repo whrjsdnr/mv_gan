@@ -116,3 +116,15 @@ uv run jupyter lab notebooks
 8개 Notebook은 로컬 경로를 설정해 실제 저장된 자산/수치/학습 로그를 탐색합니다.
 저장된 결과가 없으면 부재를 표시하며 가상의 학습 곡선을 만들지 않습니다.
 대용량 배열·영상·가중치·가상환경·개인 state는 Git에서 제외합니다. 원격 저장소/push는 사용하지 않습니다.
+
+## MV-HCGAN 2인 병렬 개발
+
+단일 시점 CPU 구현은 보존하고 멀티뷰 연구용 계약·명시적 Mock·24제품/120시점 DEV_ONLY Fixture를
+추가했습니다. 최종 멀티뷰 GAN 연구 기능을 완성한 상태는 아닙니다.
+[팀 빠른 시작](TEAM_QUICKSTART.md), [공통 인터페이스](COMMON_INTERFACE_SPEC.md),
+[담당자 A](docs/developer_a/START_HERE.md), [담당자 B](docs/developer_b/START_HERE.md),
+[준비 상태](reports/TEAM_DEVELOPMENT_READINESS.md)를 확인하세요. 새 코드/문서는 쉬운 한글 설명을 포함합니다.
+
+공유 파일: share/MV_HCGAN_TEAM_BUNDLE.zip(전체 시작용), share/MV_HCGAN_SUPPLEMENTAL.zip(Git 제외 파생 자산).
+원본 데이터셋·모델 가중치·가상환경·인증정보는 포함하지 않습니다. 이미 Git 코드가 있다면 supplemental만
+추가하고 scripts/bind_shared_data.py로 자신의 데이터 root를 연결합니다. 기존 state가 있으면 덮어쓰지 않습니다.

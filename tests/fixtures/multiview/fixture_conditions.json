@@ -1,0 +1,256 @@
+[
+  {
+    "product_id": "bottle_cap/NG/AK/S0001",
+    "shared_defect_instance_id": null,
+    "geometry_status": "UNAVAILABLE",
+    "note": "실제 시점 간 동일 불량 인스턴스 ID가 없어 공통 불량 정답을 만들지 않았습니다.",
+    "case_tags": [
+      "MULTIPLE_OBSERVED_POSITIVE_VIEWS",
+      "SMALL_DEFECT"
+    ]
+  },
+  {
+    "product_id": "bottle_cap/NG/AK/S0004",
+    "shared_defect_instance_id": null,
+    "geometry_status": "UNAVAILABLE",
+    "note": "실제 시점 간 동일 불량 인스턴스 ID가 없어 공통 불량 정답을 만들지 않았습니다.",
+    "case_tags": [
+      "MULTIPLE_OBSERVED_POSITIVE_VIEWS",
+      "SMALL_DEFECT",
+      "IRREGULAR_SHAPE_REVIEW_CANDIDATE"
+    ]
+  },
+  {
+    "product_id": "bottle_cap/NG/AK/S0005",
+    "shared_defect_instance_id": null,
+    "geometry_status": "UNAVAILABLE",
+    "note": "실제 시점 간 동일 불량 인스턴스 ID가 없어 공통 불량 정답을 만들지 않았습니다.",
+    "case_tags": [
+      "MULTIPLE_OBSERVED_POSITIVE_VIEWS",
+      "SMALL_DEFECT",
+      "MISSING_OR_UNKNOWN"
+    ]
+  },
+  {
+    "product_id": "bottle_cap/NG/AK/S0006",
+    "shared_defect_instance_id": null,
+    "geometry_status": "UNAVAILABLE",
+    "note": "실제 시점 간 동일 불량 인스턴스 ID가 없어 공통 불량 정답을 만들지 않았습니다.",
+    "case_tags": [
+      "ONE_OBSERVED_POSITIVE_VIEW",
+      "SMALL_DEFECT",
+      "MISSING_OR_UNKNOWN"
+    ]
+  },
+  {
+    "product_id": "bottle_cap/NG/HS/S0001",
+    "shared_defect_instance_id": null,
+    "geometry_status": "UNAVAILABLE",
+    "note": "실제 시점 간 동일 불량 인스턴스 ID가 없어 공통 불량 정답을 만들지 않았습니다.",
+    "case_tags": [
+      "MULTIPLE_OBSERVED_POSITIVE_VIEWS",
+      "SMALL_DEFECT",
+      "ELONGATED_SHAPE_CANDIDATE"
+    ]
+  },
+  {
+    "product_id": "bottle_cap/NG/QS/S0002",
+    "shared_defect_instance_id": null,
+    "geometry_status": "UNAVAILABLE",
+    "note": "실제 시점 간 동일 불량 인스턴스 ID가 없어 공통 불량 정답을 만들지 않았습니다.",
+    "case_tags": [
+      "MULTIPLE_OBSERVED_POSITIVE_VIEWS",
+      "MISSING_OR_UNKNOWN",
+      "IRREGULAR_SHAPE_REVIEW_CANDIDATE"
+    ]
+  },
+  {
+    "product_id": "bottle_cap/OK/NORMAL/S0003",
+    "shared_defect_instance_id": null,
+    "geometry_status": "UNAVAILABLE",
+    "note": "실제 시점 간 동일 불량 인스턴스 ID가 없어 공통 불량 정답을 만들지 않았습니다.",
+    "case_tags": [
+      "NORMAL_FIVE_VIEW"
+    ]
+  },
+  {
+    "product_id": "bottle_cap/OK/NORMAL/S0004",
+    "shared_defect_instance_id": null,
+    "geometry_status": "UNAVAILABLE",
+    "note": "실제 시점 간 동일 불량 인스턴스 ID가 없어 공통 불량 정답을 만들지 않았습니다.",
+    "case_tags": [
+      "NORMAL_FIVE_VIEW"
+    ]
+  },
+  {
+    "product_id": "pcb/NG/HS/S0001",
+    "shared_defect_instance_id": null,
+    "geometry_status": "UNAVAILABLE",
+    "note": "실제 시점 간 동일 불량 인스턴스 ID가 없어 공통 불량 정답을 만들지 않았습니다.",
+    "case_tags": [
+      "MULTIPLE_OBSERVED_POSITIVE_VIEWS",
+      "IRREGULAR_SHAPE_REVIEW_CANDIDATE"
+    ]
+  },
+  {
+    "product_id": "pcb/NG/HS/S0003",
+    "shared_defect_instance_id": null,
+    "geometry_status": "UNAVAILABLE",
+    "note": "실제 시점 간 동일 불량 인스턴스 ID가 없어 공통 불량 정답을 만들지 않았습니다.",
+    "case_tags": [
+      "MULTIPLE_OBSERVED_POSITIVE_VIEWS",
+      "IRREGULAR_SHAPE_REVIEW_CANDIDATE"
+    ]
+  },
+  {
+    "product_id": "pcb/NG/HS/S0004",
+    "shared_defect_instance_id": null,
+    "geometry_status": "UNAVAILABLE",
+    "note": "실제 시점 간 동일 불량 인스턴스 ID가 없어 공통 불량 정답을 만들지 않았습니다.",
+    "case_tags": [
+      "ONE_OBSERVED_POSITIVE_VIEW",
+      "ELONGATED_SHAPE_CANDIDATE",
+      "MISSING_OR_UNKNOWN",
+      "IRREGULAR_SHAPE_REVIEW_CANDIDATE"
+    ]
+  },
+  {
+    "product_id": "pcb/NG/HS/S0011",
+    "shared_defect_instance_id": null,
+    "geometry_status": "UNAVAILABLE",
+    "note": "실제 시점 간 동일 불량 인스턴스 ID가 없어 공통 불량 정답을 만들지 않았습니다.",
+    "case_tags": [
+      "MULTIPLE_OBSERVED_POSITIVE_VIEWS",
+      "MISSING_OR_UNKNOWN",
+      "IRREGULAR_SHAPE_REVIEW_CANDIDATE"
+    ]
+  },
+  {
+    "product_id": "pcb/NG/QS/S0001",
+    "shared_defect_instance_id": null,
+    "geometry_status": "UNAVAILABLE",
+    "note": "실제 시점 간 동일 불량 인스턴스 ID가 없어 공통 불량 정답을 만들지 않았습니다.",
+    "case_tags": [
+      "MULTIPLE_OBSERVED_POSITIVE_VIEWS",
+      "SMALL_DEFECT",
+      "IRREGULAR_SHAPE_REVIEW_CANDIDATE"
+    ]
+  },
+  {
+    "product_id": "pcb/NG/YW/S0002",
+    "shared_defect_instance_id": null,
+    "geometry_status": "UNAVAILABLE",
+    "note": "실제 시점 간 동일 불량 인스턴스 ID가 없어 공통 불량 정답을 만들지 않았습니다.",
+    "case_tags": [
+      "MULTIPLE_OBSERVED_POSITIVE_VIEWS",
+      "IRREGULAR_SHAPE_REVIEW_CANDIDATE"
+    ]
+  },
+  {
+    "product_id": "pcb/OK/NORMAL/S0001",
+    "shared_defect_instance_id": null,
+    "geometry_status": "UNAVAILABLE",
+    "note": "실제 시점 간 동일 불량 인스턴스 ID가 없어 공통 불량 정답을 만들지 않았습니다.",
+    "case_tags": [
+      "NORMAL_FIVE_VIEW"
+    ]
+  },
+  {
+    "product_id": "pcb/OK/NORMAL/S0002",
+    "shared_defect_instance_id": null,
+    "geometry_status": "UNAVAILABLE",
+    "note": "실제 시점 간 동일 불량 인스턴스 ID가 없어 공통 불량 정답을 만들지 않았습니다.",
+    "case_tags": [
+      "NORMAL_FIVE_VIEW"
+    ]
+  },
+  {
+    "product_id": "toothbrush/NG/CH/S0001",
+    "shared_defect_instance_id": null,
+    "geometry_status": "UNAVAILABLE",
+    "note": "실제 시점 간 동일 불량 인스턴스 ID가 없어 공통 불량 정답을 만들지 않았습니다.",
+    "case_tags": [
+      "MULTIPLE_OBSERVED_POSITIVE_VIEWS",
+      "ELONGATED_SHAPE_CANDIDATE",
+      "MULTIPLE_COMPONENTS",
+      "IRREGULAR_SHAPE_REVIEW_CANDIDATE"
+    ]
+  },
+  {
+    "product_id": "toothbrush/NG/CH/S0002",
+    "shared_defect_instance_id": null,
+    "geometry_status": "UNAVAILABLE",
+    "note": "실제 시점 간 동일 불량 인스턴스 ID가 없어 공통 불량 정답을 만들지 않았습니다.",
+    "case_tags": [
+      "MULTIPLE_OBSERVED_POSITIVE_VIEWS",
+      "ELONGATED_SHAPE_CANDIDATE",
+      "MULTIPLE_COMPONENTS",
+      "IRREGULAR_SHAPE_REVIEW_CANDIDATE"
+    ]
+  },
+  {
+    "product_id": "toothbrush/NG/CH/S0126",
+    "shared_defect_instance_id": null,
+    "geometry_status": "UNAVAILABLE",
+    "note": "실제 시점 간 동일 불량 인스턴스 ID가 없어 공통 불량 정답을 만들지 않았습니다.",
+    "case_tags": [
+      "MULTIPLE_OBSERVED_POSITIVE_VIEWS",
+      "MULTIPLE_COMPONENTS",
+      "MISSING_OR_UNKNOWN",
+      "IRREGULAR_SHAPE_REVIEW_CANDIDATE"
+    ]
+  },
+  {
+    "product_id": "toothbrush/NG/CH/S1016",
+    "shared_defect_instance_id": null,
+    "geometry_status": "UNAVAILABLE",
+    "note": "실제 시점 간 동일 불량 인스턴스 ID가 없어 공통 불량 정답을 만들지 않았습니다.",
+    "case_tags": [
+      "ONE_OBSERVED_POSITIVE_VIEW",
+      "MISSING_OR_UNKNOWN",
+      "IRREGULAR_SHAPE_REVIEW_CANDIDATE"
+    ]
+  },
+  {
+    "product_id": "toothbrush/NG/QS/S0002",
+    "shared_defect_instance_id": null,
+    "geometry_status": "UNAVAILABLE",
+    "note": "실제 시점 간 동일 불량 인스턴스 ID가 없어 공통 불량 정답을 만들지 않았습니다.",
+    "case_tags": [
+      "MULTIPLE_OBSERVED_POSITIVE_VIEWS",
+      "MULTIPLE_COMPONENTS",
+      "MISSING_OR_UNKNOWN",
+      "IRREGULAR_SHAPE_REVIEW_CANDIDATE"
+    ]
+  },
+  {
+    "product_id": "toothbrush/NG/ZW/S0001",
+    "shared_defect_instance_id": null,
+    "geometry_status": "UNAVAILABLE",
+    "note": "실제 시점 간 동일 불량 인스턴스 ID가 없어 공통 불량 정답을 만들지 않았습니다.",
+    "case_tags": [
+      "MULTIPLE_OBSERVED_POSITIVE_VIEWS",
+      "MULTIPLE_COMPONENTS",
+      "MISSING_OR_UNKNOWN",
+      "IRREGULAR_SHAPE_REVIEW_CANDIDATE"
+    ]
+  },
+  {
+    "product_id": "toothbrush/OK/NORMAL/S0004",
+    "shared_defect_instance_id": null,
+    "geometry_status": "UNAVAILABLE",
+    "note": "실제 시점 간 동일 불량 인스턴스 ID가 없어 공통 불량 정답을 만들지 않았습니다.",
+    "case_tags": [
+      "NORMAL_FIVE_VIEW"
+    ]
+  },
+  {
+    "product_id": "toothbrush/OK/NORMAL/S0005",
+    "shared_defect_instance_id": null,
+    "geometry_status": "UNAVAILABLE",
+    "note": "실제 시점 간 동일 불량 인스턴스 ID가 없어 공통 불량 정답을 만들지 않았습니다.",
+    "case_tags": [
+      "NORMAL_FIVE_VIEW"
+    ]
+  }
+]

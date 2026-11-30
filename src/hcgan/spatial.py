@@ -203,3 +203,9 @@ def preview(category, view):
     fig.savefig(p)
     plt.close(fig)
     return str(p)
+
+
+# 기존 단일 시점 로직을 보존하면서 개발자 A의 spatial 하위 모듈을 연결합니다.
+from pathlib import Path as _NamespacePath
+
+__path__ = [str(_NamespacePath(__file__).with_suffix(""))]

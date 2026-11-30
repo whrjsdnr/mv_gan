@@ -1,0 +1,7 @@
+{
+  "products": 24,
+  "views": 120,
+  "scope": "DEV_ONLY",
+  "train_only": true,
+  "actual_paths_checked": true
+}

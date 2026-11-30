@@ -86,11 +86,18 @@ def parser():
         action="store_true",
         help="Development review export; never silently approve",
     )
+    from .team_cli import register
+
+    register(s)
     return p
 
 
 def main():
     a = parser().parse_args()
+    if a.command in ["spatial", "generative", "integration"]:
+        from .team_cli import run
+
+        return run(a)
     try:
         from .common import ROOT, doctor, dump, output, setup
 

@@ -1,0 +1,6 @@
+# 개발자 A의 비교 실험입니다. 현재 실제 대응 알고리즘은 미구현입니다.
+owner: developer_a
+scope: DEV_ONLY
+methods: [random, frequency, rare, unseen, hybrid, statistical, orb_sift, part_based, approximate_surface]
+geometry_status: REVIEW_REQUIRED
+require_correspondence_ground_truth_for_error: true

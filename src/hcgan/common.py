@@ -99,3 +99,7 @@ def doctor():
         git_commit=commit,
         **resources(),
     )
+
+
+# 기존 단일 시점 로직을 보존하면서 common 하위 폴더 import만 지원합니다.
+__path__ = [str(Path(__file__).with_suffix(""))]

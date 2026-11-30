@@ -1,0 +1,62 @@
+{
+  "scope": "MOCK_DEV_ONLY",
+  "is_real_defect_training": false,
+  "product_steps": 2,
+  "view_optimizer_updates": 6,
+  "seconds": 0.1280105179757811,
+  "generator_changed": true,
+  "discriminator_changed": true,
+  "checkpoint": "/home/geonug/gan/artifacts/team/b_smoke/checkpoint.pt",
+  "manifest_hash": "949071357b361bffedcaae81f1822ea586ca3d758f03bb72cda9a699c9f2f074",
+  "logs": [
+    {
+      "step": 1,
+      "view": "C1",
+      "loss_g": 0.7287902235984802,
+      "loss_d": 1.3881233930587769,
+      "gradient_g": true,
+      "gradient_d": true
+    },
+    {
+      "step": 1,
+      "view": "C2",
+      "loss_g": 0.7223505973815918,
+      "loss_d": 1.3876347541809082,
+      "gradient_g": true,
+      "gradient_d": true
+    },
+    {
+      "step": 1,
+      "view": "C5",
+      "loss_g": 0.7163089513778687,
+      "loss_d": 1.3872289657592773,
+      "gradient_g": true,
+      "gradient_d": true
+    },
+    {
+      "step": 2,
+      "view": "C1",
+      "loss_g": 0.7107023596763611,
+      "loss_d": 1.386915922164917,
+      "gradient_g": true,
+      "gradient_d": true
+    },
+    {
+      "step": 2,
+      "view": "C2",
+      "loss_g": 0.705469012260437,
+      "loss_d": 1.3866839408874512,
+      "gradient_g": true,
+      "gradient_d": true
+    },
+    {
+      "step": 2,
+      "view": "C5",
+      "loss_g": 0.7005308866500854,
+      "loss_d": 1.3865299224853516,
+      "gradient_g": true,
+      "gradient_d": true
+    }
+  ],
+  "gradient_semantics": "시점별 독립 손실이며 공동 특징 손실과 같은 Gradient가 아닙니다."
+}

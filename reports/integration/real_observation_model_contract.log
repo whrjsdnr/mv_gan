@@ -1,0 +1,12 @@
+{
+  "status": "VERIFIED_CONNECTION_ONLY",
+  "provider": "existing",
+  "generator": "existing",
+  "geometry": "APPROXIMATE",
+  "manifest_hash": "c9569ab1be2d39a7dc329e9de1b8e7981ee455a3a741430911a7afecf66c916e",
+  "checkpoint_hash": "5a99ff16c14a3ae6eaf1323e07816da3e58de19997cc8e78e560e3337110517f",
+  "synthetic_product_id": "MV_DEV_e360c4bd887623a3",
+  "source_product_id": "bottle_cap/OK/NORMAL/S0003",
+  "preview": null,
+  "is_final_real_integration": false
+}

@@ -1,11 +1,12 @@
 import os
+from pathlib import Path
 
 for k, v in {
     "OMP_NUM_THREADS": "2",
     "MKL_NUM_THREADS": "2",
     "OPENBLAS_NUM_THREADS": "1",
     "NUMEXPR_NUM_THREADS": "1",
-    "MPLCONFIGDIR": "/home/geonug/gan/.cache/matplotlib",
+    "MPLCONFIGDIR": str(Path(__file__).resolve().parents[1] / ".cache/matplotlib"),
 }.items():
     os.environ[k] = v
 

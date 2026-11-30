@@ -1,0 +1,11 @@
+{
+  "files": {
+    "fixture_products.csv": "aaee7578e96ffbbd482238e5aa2dd6108ff8421847f5202f592588340a4f3d55",
+    "fixture_views.csv": "a67642323d5115dcd23beb0e3d90f4afac05b5a842bd420448f513dfc2f4aea4",
+    "fixture_conditions.json": "3c16d7c4c7d77dc419ced2153097c6f3b7163ce13008816a5ee17db91435071e"
+  },
+  "source_manifest_sha256": "54c17f59240ed917a8801afe6512faade98df5e7f3e26139d718b9eba20e1620",
+  "source_taxonomy_sha256": "326574233571e66c5f21c1bd79586d77dc010612741856ed2b1f79cc6241f634",
+  "scope": "DEV_ONLY",
+  "data_root_policy": "사용자별 --data-root; 이미지 미포함"
+}

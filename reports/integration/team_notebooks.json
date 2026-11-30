@@ -1,0 +1,12 @@
+[
+  {
+    "path": "notebooks/spatial/01_fixture_observations.ipynb",
+    "status": "EXECUTED_REAL_DATA",
+    "stdout": "{'products': 24, 'views': 120, 'scope': 'DEV_ONLY', 'train_only': True, 'actual_paths_checked': True}\nbottle_cap/NG/AK/S0001 bottle_cap ('C1', 'C2', 'C3', 'C4', 'C5') ('KNOWN_MASK', 'KNOWN_MASK', 'KNOWN_MASK', 'KNOWN_MASK', 'KNOWN_MASK')\nbottle_cap/NG/AK/S0004 bottle_cap ('C1', 'C2', 'C3', 'C4', 'C5') ('KNOWN_MASK', 'KNOWN_MASK', 'KNOWN_MASK', 'KNOWN_MASK', 'KNOWN_MASK')\nbottle_cap/NG/AK/S0005 bottle_cap ('C1', 'C2', 'C3', 'C4', 'C5') ('MISSING_MASK', 'KNOWN_MASK', 'MISSING_MASK', 'MISSING_MASK', 'KNOWN_MASK')\n"
+  },
+  {
+    "path": "notebooks/generative/01_real_contract_baseline.ipynb",
+    "status": "EXECUTED_REAL_DATA",
+    "stdout": "0 torch.Size([1, 3, 64, 64]) UNKNOWN EXISTING_GT_COORDINATES_UNREGISTERED\n1 torch.Size([1, 3, 64, 64]) UNKNOWN EXISTING_GT_COORDINATES_UNREGISTERED\n2 torch.Size([1, 3, 64, 64]) UNKNOWN EXISTING_GT_COORDINATES_UNREGISTERED\n3 torch.Size([1, 3, 64, 64]) UNKNOWN EXISTING_GT_COORDINATES_UNREGISTERED\n4 torch.Size([1, 3, 64, 64]) VISIBLE EXISTING_GT_COORDINATES_UNREGISTERED\n\uc774 \uc870\uac74\uc740 APPROXIMATE \uad00\uce21 \ubb36\uc74c\uc774\uba70 \ub3d9\uc77c \ubb3c\ub9ac \ubd88\ub7c9 \uc815\ub2f5\uc774 \uc544\ub2d9\ub2c8\ub2e4.\n"
+  }
+]
