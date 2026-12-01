@@ -83,3 +83,16 @@ See reports/FINAL_TRAINING_READINESS.md for measured counts, exact commands, lim
 - 새손실7종+기존BCE/Dice대조경로, UNKNOWN/유효픽셀, Validation설정전달, 동점AP처리검증.
 - 최종pytest151통과/실패0. 이번소스/시험Ruff통과, 전체Ruff는기존Notebook36건+별도작업시험1건잔존.
 - 근거: reports/spatial/rootcause/ROOT_CAUSE_SUMMARY.md 및전문보고서. 전체30품목본학습/GPU/정상제품기반생성능력은검증하지않음.
+
+## 2026-12-01 Stage1 정규화 / 평가 개선
+- Stage1 dropout(default0), 기존 weight_decay 호환 유지, AUPRC best 저장 및 독립 검증 주기/early-stop 상태 복구 구현.
+- 기본0.5+최적threshold 동시 출력, review --force/--skip-existing 구현.
+- 실제448px 5시점 2epoch 스모크 EARLY_STOP/best 저장 확인; 기본값 회귀 가중치 bitwise 동일. 관련 pytest16 통과.
+- 두 비교 본 실험 미실행, 일반화 개선 미검증. 상세: reports/spatial/regularization_v1/VALIDATION.md.
+
+## 2026-12-01 P6 anti-collapse 연구 마무리
+- PARTIALLY_VERIFIED. 기존 P6 및 P3/P5/초기화 특징 진단, queue count 재구성, 동일ID stale/fresh bank 교체, gradient 충돌 검사 완료.
+- A1/A2/detached-bank variance 각300step 완료했으나 붕괴 해결 실패. Fresh screening263step은 잠정 전역 붕괴 완화, 동일품목 식별 개선 미검증.
+- Fresh 연속 실행은 사용자 마무리 요청으로233step SIGNAL 종료. checkpoint 저장/strict load 확인. 300/1000/2000step 연속 검증 미완료; 후반 안정성·GAN 적합성 미검증.
+- 테스트99개/전체 spatial/scn Ruff 통과, 원본 checkpoint8개 SHA 동일 확인. 기존 실험·공유ZIP 보존, Stage2/3·제품수 확대·push 미실행.
+- 상세: reports/spatial/scn/p6_anti_collapse_v1/START_HERE.md. 신규 공유ZIP: share/p6_anti_collapse_v1_20261201.zip.

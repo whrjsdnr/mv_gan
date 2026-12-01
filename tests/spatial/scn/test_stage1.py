@@ -4,11 +4,11 @@ import pytest
 import torch
 
 from hcgan.spatial.scn.stage1 import (
+    ContrastiveQueue,
     Stage1MVSCN,
     contrastive_loss,
     masked_patches,
     stage1_losses,
-    ContrastiveQueue,
 )
 
 

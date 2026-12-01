@@ -12,6 +12,7 @@ PRESETS = (
     "focal",
     "tversky",
     "weighted_bce_dice",
+    "balanced_bce_dice",
     "bce_dice",
     "focal_tversky",
 )
@@ -51,6 +52,33 @@ def segmentation_loss(
         return logits[keep].sum() * 0
     z, y = logits[keep], target[keep]
     p = z.sigmoid()
+    if kind == "balanced_bce_dice":
+        positive = y > 0.5
+        negative = ~positive
+
+        ce = F.binary_cross_entropy_with_logits(
+            z, y, reduction="none"
+        )
+
+        if not positive.any():
+            return ce.mean()
+
+        pos_loss = ce[positive].mean()
+
+        if negative.any():
+            neg_loss = ce[negative].mean()
+            bce = 0.5 * pos_loss + 0.5 * neg_loss
+        else:
+            bce = pos_loss
+
+        intersection = (p * y).sum()
+        dice = 1 - (
+            (2 * intersection + 1)
+            / (p.sum() + y.sum() + 1)
+        )
+
+        return bce + dice
+
     components = []
     if kind in ("bce", "bce_dice", "weighted_bce", "weighted_bce_dice"):
         weight = None

@@ -1,0 +1,18 @@
+{
+  "screen_fresh_audit/all": {
+    "top1": 0.2833333333333333,
+    "ci95": [
+      0.2233333333333333,
+      0.3466666666666667
+    ],
+    "method": "FIXED_GALLERY_PRODUCT_QUERY_BOOTSTRAP_1000_SEED42"
+  },
+  "screen_fresh_audit/same_category": {
+    "top1": 0.5,
+    "ci95": [
+      0.4499166666666666,
+      0.5533333333333332
+    ],
+    "method": "FIXED_GALLERY_PRODUCT_QUERY_BOOTSTRAP_1000_SEED42"
+  }
+}

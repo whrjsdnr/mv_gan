@@ -159,7 +159,7 @@ def load(checkpoint):
     return model.eval(), ck
 
 
-def evaluation_data(ck):
+def evaluation_data(ck, phase="validation"):
     """원래 고정Validation60과 단일 제품 지도 대상을 복원합니다."""
     c = ck["config"]
     scaled = bool(c.get("train_subset"))
@@ -168,14 +168,25 @@ def evaluation_data(ck):
         if scaled
         else "artifacts/spatial/scn/fixture_448_v2"
     )
+    if phase not in ("train", "validation"):
+        raise ValueError(f"Unsupported phase: {phase}")
+
+    is_train = phase == "train" or bool(c.get("overfit_product_id"))
+    split = "train" if is_train else "internal_validation"
     data = SpatialDataset(
-        prepared, "internal_validation" if not c.get("overfit_product_id") else "train"
+        prepared, split, roi_policy=c.get("roi_policy", "legacy")
     )
-    if c.get("eval_subset") and not c.get("overfit_product_id"):
-        ids = set(json.loads(Path(c["eval_subset"]).read_text())["product_ids"])
+
+    subset_key = "train_subset" if is_train else "eval_subset"
+
+    if c.get(subset_key) and not c.get("overfit_product_id"):
+        ids = set(json.loads(Path(c[subset_key]).read_text())["product_ids"])
         if not ids <= {p["product_id"] for p in data.products}:
-            raise ValueError("고정Validation제품불일치")
+            raise ValueError(f"Subset mismatch: {subset_key}")
         data.products = [p for p in data.products if p["product_id"] in ids]
+
+        if len(data.products) != len(ids):
+            raise ValueError("Unexpected subset size")
     if c.get("overfit_product_id"):
         data.products = [p for p in data.products if p["product_id"] == c["overfit_product_id"]]
     from .stage1 import stage1_fingerprints
@@ -187,11 +198,11 @@ def evaluation_data(ck):
     return data, c.get("overfit_view")
 
 
-def evaluate_checkpoint(path, folder):
+def evaluate_checkpoint(path, folder, phase="validation"):
     """기존5시점forward를 보존하며 단일 이미지 평가만 별도 집계합니다."""
     started = time.monotonic()
     model, ck = load(path)
-    data, selected = evaluation_data(ck)
+    data, selected = evaluation_data(ck, phase=phase)
     full = Sweep()
     supervised = Sweep()
     groups = {}
@@ -251,12 +262,18 @@ def evaluate_checkpoint(path, folder):
         "views": records,
         "seconds": time.monotonic() - started,
         "peak_sampled_rss_mb": monitor.peak(),
-        "evaluation_role": "TRAIN_PRODUCT_DEBUG"
-        if ck["config"].get("overfit_product_id")
-        else "INTERNAL_VALIDATION",
+        "evaluation_role": (
+            "TRAIN_PRODUCT_DEBUG"
+            if ck["config"].get("overfit_product_id")
+            else "TRAIN_SUBSET"
+            if phase == "train"
+            else "INTERNAL_VALIDATION"
+        ),
         "test_used": False,
         "roi_clamp": False,
     }
+    summary = report["supervised_task"]
+    print(json.dumps({"iou_05": summary["iou"], "dice_05": summary["dice"], "auprc": summary["auprc"], "best_iou": summary["best_iou"], "best_dice": summary["best_dice"]}), flush=True)
     dump(folder / "review_private.json", report)
     import matplotlib
 
@@ -280,16 +297,70 @@ def evaluate_checkpoint(path, folder):
     return report
 
 
-def review_all(destination):
+def live_validation(model, data, device, limit, product_ids=None):
+    """학습 중에도 리뷰와 같은 Sweep으로 0.5 지표와 최적 임계값을 함께 계산합니다."""
+    from .stage1 import forward_stage1
+
+    was_training = model.training
+    model.eval()
+    metric = Sweep()
+    try:
+        with torch.no_grad():
+            count = 0
+            for i, product in enumerate(data.products):
+                if product_ids is not None and product["product_id"] not in product_ids:
+                    continue
+                if count >= limit:
+                    break
+                result, labels, _, _ = forward_stage1(model, data, i, device)
+                for pred, label in zip(result["views"], labels):
+                    if label["mask_valid"]:
+                        z = pred["mask_logits"].detach().cpu().numpy().reshape(-1)
+                        target = label["mask"].detach().cpu().numpy().reshape(-1) > 0
+                        metric.update(torch.from_numpy(z).sigmoid().numpy(), target, z)
+                count += 1
+        value = metric.result()
+        return {"auprc": value["auprc"], "iou_05": value["iou"], "dice_05": value["dice"], "best_iou": value["best_iou"], "best_dice": value["best_dice"]}
+    finally:
+        model.train(was_training)
+
+
+def review_all(destination, skip_existing=False, checkpoint=None):
     """best/final을 순차 평가하고 checkpoint마다 작은 진행JSON을 저장합니다."""
     records = []
-    for run in RUNS:
-        for name in ("checkpoint_best.pt", "checkpoint.pt"):
-            path = Path("runs/spatial") / run / name
+    if skip_existing and not checkpoint:
+        existing = next(destination.glob("*/review_private.json"), None)
+        if existing:
+            prior = json.loads(existing.read_text())
+            source = prior.get("source_checkpoint")
+            if source:
+                checkpoint = str(Path(source).parent)
+    paths = ([Path(checkpoint)] if checkpoint else [Path("runs/spatial") / run / name for run in RUNS for name in ("checkpoint_best.pt", "checkpoint.pt")])
+    if checkpoint and Path(checkpoint).is_dir():
+        paths = sorted(Path(checkpoint).glob("checkpoint*.pt"))
+    for path in paths:
+        if True:
+            run, name = path.parent.name, path.name
             if not path.exists():
                 records.append({"run": run, "kind": name, "status": "MISSING"})
                 continue
-            folder = destination / run / Path(name).stem
+            folder = destination / run / Path(name).stem if not checkpoint else destination / Path(name).stem
+            if name == "checkpoint_best.pt" and (destination / "best").exists() and checkpoint:
+                folder = destination / "best"
+            if skip_existing and name == "checkpoint.pt":
+                step = torch.load(path, map_location="cpu", weights_only=False)["global_step"]
+                if (destination / f"checkpoint_{step:06}").exists():
+                    print("SKIPPED_EXISTING_STEP", step, flush=True)
+                    continue
+            if skip_existing and name == "checkpoint.pt" and not folder.exists():
+                matching = next((p.parent for p in destination.glob("*/review_private.json") if json.loads(p.read_text()).get("checkpoint_sha256") == sha(path)), None)
+                if matching is not None:
+                    folder = matching
+            if folder.exists():
+                if skip_existing:
+                    print("SKIPPED_EXISTING", folder, flush=True)
+                    continue
+                raise ValueError(f"refusing to overwrite existing diagnostics: {folder}; use --force")
             folder.mkdir(parents=True)
             print("REVIEW", run, name, flush=True)
             r = evaluate_checkpoint(path, folder)
@@ -502,16 +573,26 @@ def main():
     p.add_argument("--output", required=True)
     p.add_argument("--checkpoint", default="runs/spatial/stage1_scale_1000/checkpoint.pt")
     p.add_argument("--phase", choices=["train", "validation"], default="validation")
+    p.add_argument("--force", action="store_true")
+    p.add_argument("--skip-existing", action="store_true")
     a = p.parse_args()
     setup(42, 2)
     folder = output(a.output)
+    if a.force and a.skip_existing:
+        p.error("--force and --skip-existing are mutually exclusive")
     if folder.exists():
-        p.error("기존진단을덮지않습니다.")
-    folder.mkdir()
+        if a.force:
+            import shutil
+            if folder.is_symlink() or folder.resolve() == Path.cwd().resolve() or not folder.resolve().is_relative_to(Path.cwd().resolve()):
+                p.error("unsafe diagnostics output path")
+            shutil.rmtree(folder)
+        elif not (a.action == "checkpoints" and a.skip_existing):
+            p.error(f"refusing to overwrite existing diagnostics: {folder}; use --force")
+    folder.mkdir(exist_ok=True)
     if a.action == "checkpoints":
-        review_all(folder)
+        review_all(folder, a.skip_existing, a.checkpoint if "--checkpoint" in __import__("sys").argv else None)
     elif a.action == "one-checkpoint":
-        evaluate_checkpoint(Path(a.checkpoint), folder)
+        evaluate_checkpoint(Path(a.checkpoint), folder, phase=a.phase)
     elif a.action == "memory":
         profile(a.checkpoint, folder, a.phase)
     elif a.action == "coupling":

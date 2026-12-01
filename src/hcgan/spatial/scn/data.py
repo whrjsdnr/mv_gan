@@ -273,7 +273,8 @@ class SpatialDataset:
         for r in self.rows(p["product_id"]):
             if view_ids is not None and r["view"] not in view_ids:
                 continue
-            guard()
+            # 기본 보호 한도는 유지하고, 연구 실행이 더 낮거나 명시적인 한도를 설정할 수 있습니다.
+            guard(getattr(self, "rss_limit_mb", 3072), getattr(self, "min_available_mb", 1536))
             rgb = read(source(self.state["data_root"], r["image_path"]))
             if rgb.shape[:2] != (r["height"], r["width"]):
                 raise ValueError("원본 이미지 크기가 매니페스트와 다릅니다.")

@@ -50,12 +50,17 @@ class Stage1MVSCN(nn.Module):
         contrastive=False,
         gradient_checkpointing=False,
         residual_fusion=False,
+        dropout=0.0,
     ):
         super().__init__()
         if roi_head and roi_input:
             raise ValueError(
                 "ROI 예측 head는 ROI 입력 복사를 막기 위해 roi_input=False가 필요합니다."
             )
+        if not 0 <= dropout < 1:
+            raise ValueError("dropout must be in [0, 1)")
+        # 학습 때만 일부 공간 특징을 가려 암기를 줄입니다. 평가 때는 자동 해제됩니다.
+        self.dropout = nn.Dropout2d(dropout)
         self.gradient_checkpointing = gradient_checkpointing
         self.image_encoder = ImageSpatialEncoder(
             base, max_channels, roi_input=roi_input, coordinate_input=coordinate_input
@@ -93,6 +98,7 @@ class Stage1MVSCN(nn.Module):
             "contrastive": contrastive,
             "gradient_checkpointing": gradient_checkpointing,
             "residual_fusion": residual_fusion,
+            "dropout": dropout,
         }
 
     def forward(self, views, execution="sequential", single_view_id=None):
@@ -116,7 +122,7 @@ class Stage1MVSCN(nn.Module):
             raise ValueError("단일 이미지 진단은1시점/융합 비활성 상태에서만 가능합니다.")
         tops = []
         for j, features in enumerate(cached):
-            x = features[-1]
+            x = self.dropout(features[-1])
             if self.view_embedding is not None:
                 x = (
                     x
@@ -210,7 +216,13 @@ def stage1_losses(
         recon_terms = []
         for prediction, target_image, mask in zip(result["views"], recon_target, recon_mask):
             diff = (prediction["recon"] - target_image.to(prediction["recon"].device)) ** 2
-            masked = (diff * mask.to(diff.device)).sum() / mask.sum().clamp_min(1)
+            expanded_mask = mask.to(
+                device=diff.device, dtype=diff.dtype
+            ).expand_as(diff)
+            masked = (
+                (diff * expanded_mask).sum()
+                / expanded_mask.sum().clamp_min(1)
+            )
             recon_terms.append(masked)
         terms["recon"] = sum(recon_terms) / len(recon_terms)
         total = total + loss_weights.get("recon", 0.0) * terms["recon"]
@@ -224,18 +236,27 @@ class ContrastiveQueue:
         self.size = size
         self.bank = []
 
-    def push(self, vector):
-        self.bank.append(vector.detach().cpu())
+    def push(self, vector, product_id=None):
+        self.bank.append(
+            (product_id, vector.detach().cpu().clone())
+        )
         if len(self.bank) > self.size:
             self.bank.pop(0)
 
-    def negatives(self, device):
-        if not self.bank:
+    def negatives(self, device, product_id=None):
+        vectors = [
+            vector
+            for pid, vector in self.bank
+            if product_id is None or pid != product_id
+        ]
+        if not vectors:
             return None
-        return torch.stack(self.bank).to(device)
+        return torch.stack(vectors).to(device)
 
 
-def contrastive_loss(view_projections, queue, temperature=0.2):
+def contrastive_loss(
+    view_projections, queue, temperature=0.2, product_id=None
+):
     """같은 제품의 시점 벡터를 positive, 과거 제품 벡터를 negative로 InfoNCE를 계산합니다.
 
     시점 간 픽셀 대응이나 동일 불량 인스턴스의 물리 대응을 주장하지 않고, 제품 ID만 사용합니다.
@@ -249,7 +270,7 @@ def contrastive_loss(view_projections, queue, temperature=0.2):
         positives.append(view_projections[held])
     anchor = F.normalize(torch.stack(anchors), dim=-1)
     positive = F.normalize(torch.stack(positives), dim=-1)
-    negatives = queue.negatives(anchor.device)
+    negatives = queue.negatives(anchor.device, product_id=product_id)
     if negatives is None:
         return anchor.sum() * 0
     negatives = F.normalize(negatives, dim=-1)
@@ -396,6 +417,7 @@ def stage1_fingerprints(c, prepared):
             "checkpoint_best",
             "checkpoint_min_free_mb",
             "eval_interval",
+            "_early_stopping_state",
             "validation_products",
         ]
     }
@@ -435,6 +457,7 @@ def stage1_checkpoint_save(
         "partial_step": partial,
         "task": STAGE1_TASK,
         "stage": 1,
+        "early_stopping": c.get("_early_stopping_state", {}),
     }
     p = output(path)
     tmp = p.with_suffix(".tmp.pt")
@@ -560,7 +583,35 @@ def train_stage1(config_path, prepared, run=None, resume=None, max_steps=None, m
     opt = torch.optim.AdamW(
         model.parameters(), lr=c["lr"], weight_decay=c.get("weight_decay", 0.01)
     )
-    scheduler = torch.optim.lr_scheduler.LambdaLR(opt, lambda _: 1.0)
+    scheduler_kind = c.get("lr_scheduler", "constant")
+    clip_norm = c.get("grad_clip_norm")
+
+    if clip_norm is not None:
+        clip_norm = float(clip_norm)
+        if not 0 < clip_norm < float("inf"):
+            raise ValueError("Invalid grad_clip_norm")
+
+    if scheduler_kind == "cosine":
+        scheduler_steps = int(c["scheduler_steps"])
+        min_lr = float(c.get("min_lr", 0.00005))
+
+        if scheduler_steps <= 0:
+            raise ValueError("Invalid scheduler_steps")
+
+        if not 0 <= min_lr <= c["lr"]:
+            raise ValueError("Invalid min_lr")
+
+        scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+            opt,
+            T_max=scheduler_steps,
+            eta_min=min_lr,
+        )
+    elif scheduler_kind == "constant":
+        scheduler = torch.optim.lr_scheduler.LambdaLR(
+            opt, lambda _: 1.0
+        )
+    else:
+        raise ValueError(f"Unknown scheduler: {scheduler_kind}")
     step = 0
     if resume:
         ck = stage1_restore(resume, model, opt, scheduler, c, prepared)
@@ -569,7 +620,13 @@ def train_stage1(config_path, prepared, run=None, resume=None, max_steps=None, m
     queue = ContrastiveQueue(c.get("contrastive_queue", 64))
     generator = torch.Generator().manual_seed(c["seed"])
     completed = step
-    best_score = (-1.0, float("-inf"))
+    early = dict(ck.get("early_stopping", {})) if resume else {}
+    best_ap = early.get("best_ap", -1.0)
+    bad_checks = early.get("bad_checks", 0)
+    patience = int(c.get("early_stopping_patience", 0))
+    interval = int(c.get("validation_interval", c.get("eval_interval", 500)))
+    if interval <= 0 or patience < 0:
+        raise ValueError("validation interval must be positive; patience must be nonnegative")
     logs = []
     stop = [False]
     reason = "STEP_LIMIT"
@@ -625,10 +682,18 @@ def train_stage1(config_path, prepared, run=None, resume=None, max_steps=None, m
                     result, labels, weights_now, c.get("loss_options"), originals, masks
                 )
                 if model.contrastive is not None:
-                    contrast = contrastive_loss(result["view_projections"], queue)
-                    total = total + c["loss_weights"].get("contrastive", 0.0) * contrast
+                    product_id = data.products[index]["product_id"]
+                    contrast = contrastive_loss(
+                        result["view_projections"],
+                        queue,
+                        product_id=product_id,
+                    )
+                    total = total + weights_now.get("contrastive", 0.0) * contrast
                     terms["contrastive"] = contrast
-                    queue.push(torch.stack(result["view_projections"]).mean(0))
+                    queue.push(
+                        torch.stack(result["view_projections"]).mean(0),
+                        product_id=product_id,
+                    )
                 timing["loss"] = time.monotonic() - t0
                 if not torch.isfinite(total):
                     raise FloatingPointError("Nonfinite loss")
@@ -645,6 +710,21 @@ def train_stage1(config_path, prepared, run=None, resume=None, max_steps=None, m
                         grad[group] = grad.get(group, 0.0) + float(p.grad.detach().abs().sum())
                 timing["grad_audit"] = time.monotonic() - t0
                 t0 = time.monotonic()
+                lr_used = float(opt.param_groups[0]["lr"])
+
+                grad_norm = None
+                clipped = False
+
+                if clip_norm is not None:
+                    grad_norm = float(
+                        torch.nn.utils.clip_grad_norm_(
+                            model.parameters(),
+                            max_norm=clip_norm,
+                            error_if_nonfinite=True,
+                        )
+                    )
+                    clipped = grad_norm > clip_norm
+
                 opt.step()
                 scheduler.step()
                 timing["optimizer"] = time.monotonic() - t0
@@ -659,6 +739,11 @@ def train_stage1(config_path, prepared, run=None, resume=None, max_steps=None, m
                     loss=float(total.detach()),
                     terms={k: float(v.detach()) for k, v in terms.items()},
                     gradient_l1=grad,
+                    gradient_l2_before_clip=grad_norm,
+                    gradient_clipped=clipped,
+                    gradient_clip_limit=clip_norm,
+                    learning_rate=lr_used,
+                    next_learning_rate=float(opt.param_groups[0]["lr"]),
                     step_seconds=elapsed,
                     **({"timing": timing} if profile else {}),
                 )
@@ -700,29 +785,26 @@ def train_stage1(config_path, prepared, run=None, resume=None, max_steps=None, m
                     if c.get("checkpoint_keep_last"):
                         prune_interval_checkpoints(path, int(c["checkpoint_keep_last"]))
                     timing["checkpoint"] = time.monotonic() - t0
-                    if (
-                        c.get("checkpoint_best")
-                        and completed % int(c.get("eval_interval", 100)) == 0
-                    ):
-                        t0 = time.monotonic()
-                        current = evaluate_stage1(
-                            model, valid, device, c.get("validation_products", 2), eval_ids
-                        )
-                        timing["validation"] = time.monotonic() - t0
-                        score = (current["mask_iou"], current["auprc"] or 0)
-                        if score > best_score:
-                            best_score = score
-                            stage1_checkpoint_save(
-                                path / "checkpoint_best.pt",
-                                model,
-                                opt,
-                                scheduler,
-                                c,
-                                prepared,
-                                completed,
-                                {**row, "validation": current},
-                                "BEST",
-                            )
+                if (c.get("checkpoint_best") or patience or "validation_interval" in c) and completed % interval == 0:
+                    from .stage1_review import live_validation
+
+                    current = live_validation(model, valid, device, c.get("validation_products", 2), eval_ids)
+                    score = current["auprc"]
+                    improved = score is not None and score > best_ap + float(c.get("early_stopping_min_delta", 0.0))
+                    bad_checks = 0 if improved else bad_checks + 1
+                    if improved:
+                        best_ap = score
+                    early = {"best_ap": best_ap, "bad_checks": bad_checks, "validation_step": completed}
+                    c["_early_stopping_state"] = early
+                    record = {"step": completed, "validation": current, "early_stopping": early}
+                    with (path / "validation.jsonl").open("a") as f:
+                        f.write(json.dumps(record) + "\n")
+                    print(json.dumps(record), flush=True)
+                    if improved:
+                        stage1_checkpoint_save(path / "checkpoint_best.pt", model, opt, scheduler, c, prepared, completed, record, "BEST_AUPRC")
+                    if patience and bad_checks >= patience:
+                        reason = "EARLY_STOP"
+                        break
         except (MemoryError, FloatingPointError) as exc:
             reason = type(exc).__name__ + ": " + str(exc)
         finally:

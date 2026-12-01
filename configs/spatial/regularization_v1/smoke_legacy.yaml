@@ -1,0 +1,45 @@
+actual_train_distribution:
+  coordinate: CROP_448_FULL_LABELLED_IMAGE
+  known_views: 5
+  negative_pixels: 998078
+  pos_weight: 183.40279309077545
+  positive_fraction: 0.0054229113520408165
+  positive_pixels: 5442
+  roi_used: false
+  unknown_views: 0
+  valid_pixels: 1003520
+checkpoint_best: false
+checkpoint_interval: 1
+device: cpu
+experiment_scope: DEV_ONLY_SINGLE_PRODUCT_LOSS_SCREEN
+image_size: 448
+loss_options:
+  pos_weight: 10.0
+  preset: weighted_bce_dice
+loss_weights:
+  mask: 1.0
+lr: 0.003
+max_epochs: 2
+max_seconds: 120
+max_steps: 2
+min_available_mb: 1536
+model:
+  base: 8
+  coordinate_input: false
+  fusion: none
+  gradient_checkpointing: false
+  highres_skip: false
+  max_channels: 128
+  roi_input: false
+  view_embedding: false
+overfit_product_id: pcb/NG/HS/S0001
+roi_policy: none
+rss_limit_mb: 3072
+run: runs/spatial/stage1_smoke_legacy_20261201_v1
+sampling_policy: product_epoch
+seed: 42
+stage: 1
+strict_rgb_only: true
+threads: 2
+validation_products: 6
+weight_decay: 0.0

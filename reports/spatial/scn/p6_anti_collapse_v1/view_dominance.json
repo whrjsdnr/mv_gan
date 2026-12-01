@@ -1,0 +1,26 @@
+{
+  "pooled": {
+    "between_product_variance": 8.749702828936279e-05,
+    "within_product_view_variance": 4.461378921405412e-05,
+    "loo_product_view_centroid_accuracy": 0.2,
+    "view_random_accuracy": 0.2
+  },
+  "token": {
+    "between_product_variance": 8.749697008170187e-05,
+    "within_product_view_variance": 0.7814674377441406,
+    "loo_product_view_centroid_accuracy": 1.0,
+    "view_random_accuracy": 0.2
+  },
+  "projection": {
+    "between_product_variance": 0.001835203729569912,
+    "within_product_view_variance": 0.005965100601315498,
+    "loo_product_view_centroid_accuracy": 0.9966666666666667,
+    "view_random_accuracy": 0.2
+  },
+  "decoder": {
+    "between_product_variance": 1.8636215827427804e-05,
+    "within_product_view_variance": 0.10408137738704681,
+    "loo_product_view_centroid_accuracy": 1.0,
+    "view_random_accuracy": 0.2
+  }
+}
