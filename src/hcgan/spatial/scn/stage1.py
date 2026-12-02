@@ -51,6 +51,7 @@ class Stage1MVSCN(nn.Module):
         gradient_checkpointing=False,
         residual_fusion=False,
         dropout=0.0,
+        token_mode="gap",
     ):
         super().__init__()
         if roi_head and roi_input:
@@ -59,6 +60,12 @@ class Stage1MVSCN(nn.Module):
             )
         if not 0 <= dropout < 1:
             raise ValueError("dropout must be in [0, 1)")
+        # GAP 병목을 없애기 위한 시점 토큰 방식입니다. gap은 기존 동작을 그대로 유지합니다.
+        # grid2/grid4: 2×2/4×4 격자 평균 토큰을 칸별로 시점 융합합니다(E1/E2).
+        # alt_attn: 4×4 토큰에 시점 내부(frame)와 전체(global) attention을 번갈아 적용합니다(E3, VGGT 축소).
+        # alt_attn8: 같은 구조를 8×8 토큰으로 키운 비교 실험용입니다(P10).
+        if token_mode not in ("gap", "grid2", "grid4", "alt_attn", "alt_attn8"):
+            raise ValueError("token_mode는 gap/grid2/grid4/alt_attn/alt_attn8입니다.")
         # 학습 때만 일부 공간 특징을 가려 암기를 줄입니다. 평가 때는 자동 해제됩니다.
         self.dropout = nn.Dropout2d(dropout)
         self.gradient_checkpointing = gradient_checkpointing
@@ -67,10 +74,20 @@ class Stage1MVSCN(nn.Module):
         )
         c = self.image_encoder.widths[-1]
         self.view_embedding = nn.Embedding(5, c) if view_embedding else None
-        self.fusion = CrossViewSpatialFusion(c, fusion) if fusion != "none" else None
+        self.token_mode = token_mode
+        self.grid = {"grid2": 2, "grid4": 4, "alt_attn": 4, "alt_attn8": 8}.get(token_mode)
+        if token_mode in ("alt_attn", "alt_attn8"):
+            # VGGT Aggregator의 frame/global 교대 attention을 1회씩만 쓰는 경량판입니다.
+            self.fusion = None
+            self.frame_attention = nn.MultiheadAttention(c, 4, batch_first=True)
+            self.global_attention = nn.MultiheadAttention(c, 4, batch_first=True)
+        else:
+            self.fusion = CrossViewSpatialFusion(c, fusion) if fusion != "none" else None
+            self.frame_attention = None
+            self.global_attention = None
         self.join = (
             nn.Sequential(nn.Conv2d(c * 2, c, 1), nn.GroupNorm(8, c), nn.SiLU())
-            if self.fusion is not None
+            if (self.fusion is not None or token_mode in ("alt_attn", "alt_attn8"))
             else None
         )
         self.decoder = SpatialConditionDecoder(
@@ -99,6 +116,7 @@ class Stage1MVSCN(nn.Module):
             "gradient_checkpointing": gradient_checkpointing,
             "residual_fusion": residual_fusion,
             "dropout": dropout,
+            "token_mode": token_mode,
         }
 
     def forward(self, views, execution="sequential", single_view_id=None):
@@ -118,8 +136,10 @@ class Stage1MVSCN(nn.Module):
             cached.append(features)
         if single_view_id is None and len(cached) != 5:
             raise ValueError("정해진5시점 입력을 끝까지 읽어야 합니다.")
-        if single_view_id is not None and (len(cached) != 1 or self.fusion is not None):
-            raise ValueError("단일 이미지 진단은1시점/융합 비활성 상태에서만 가능합니다.")
+        if single_view_id is not None and (
+            len(cached) != 1 or self.fusion is not None or self.token_mode != "gap"
+        ):
+            raise ValueError("단일 이미지 진단은1시점/융합 비활성/gap 상태에서만 가능합니다.")
         tops = []
         for j, features in enumerate(cached):
             x = self.dropout(features[-1])
@@ -131,18 +151,45 @@ class Stage1MVSCN(nn.Module):
                     ]
                 )
             tops.append(x)
-        tokens = [x.mean((2, 3)) for x in tops]
-        common = self.fusion(torch.stack(tokens, 1)) if self.fusion is not None else None
+        if self.token_mode == "gap":
+            tokens = [x.mean((2, 3)) for x in tops]
+            common = self.fusion(torch.stack(tokens, 1)) if self.fusion is not None else None
+            common_maps = [common[:, :, None, None].expand_as(x) if common is not None else None
+                           for x in tops]
+        else:
+            # 4×4(또는 2×2) 격자 토큰: GAP 대신 칸별 특징을 유지해 시점 간에 결합합니다.
+            g = self.grid
+            cells = [F.adaptive_avg_pool2d(x, g).flatten(2).transpose(1, 2) for x in tops]
+            tokens = [c_.mean(1) for c_ in cells]  # 제품 벡터 계약 유지용(칸 평균)
+            stacked = torch.stack(cells, 1)  # [B,5,g*g,c]
+            bsz, _, ncell, ch = stacked.shape
+            if self.token_mode in ("alt_attn", "alt_attn8"):
+                # frame: 시점 내부 토큰끼리, global: 5시점 전체 토큰끼리 attention (VGGT 순서)
+                fr = stacked.reshape(bsz * 5, ncell, ch)
+                fr = fr + self.frame_attention(fr, fr, fr, need_weights=False)[0]
+                gl = fr.reshape(bsz, 5 * ncell, ch)
+                gl = gl + self.global_attention(gl, gl, gl, need_weights=False)[0]
+                per_view = gl.reshape(bsz, 5, ncell, ch)
+                common_maps = [
+                    F.interpolate(per_view[:, j].transpose(1, 2).reshape(bsz, ch, g, g),
+                                  size=tops[j].shape[-2:], mode="nearest")
+                    for j in range(5)
+                ]
+            else:
+                fused = self.fusion(stacked.permute(0, 2, 1, 3).reshape(bsz * ncell, 5, ch))
+                common_map = F.interpolate(
+                    fused.reshape(bsz, ncell, ch).transpose(1, 2).reshape(bsz, ch, g, g),
+                    size=tops[0].shape[-2:], mode="nearest")
+                common_maps = [common_map] * 5
         results = []
         for j, (x, features) in enumerate(zip(tops, cached)):
-            if common is not None:
+            common_map = common_maps[j]
+            if common_map is not None:
                 if self.residual_fusion:
                     # gate=0에서 개별 시점 경로를 그대로 보존하고, 학습하며 공통 특징을 더합니다.
-                    x = x + torch.tanh(self.residual_gate) * self.residual_projection(
-                        common[:, :, None, None].expand_as(x)
-                    )
+                    x = x + torch.tanh(self.residual_gate) * self.residual_projection(common_map)
                 else:
-                    x = self.join(torch.cat([x, common[:, :, None, None].expand_as(x)], 1))
+                    x = self.join(torch.cat([x, common_map], 1))
             if self.gradient_checkpointing and self.training:
                 from torch.utils.checkpoint import checkpoint
 

@@ -40,3 +40,7 @@ worktrees/
 *.db
 *.sqlite
 *.sqlite3
+
+# 종료 발표 산출물과 로컬 근거 기록은 보존하되 Git에 등록하지 않습니다.
+# PPT/PDF/HTML, 생성 그림, 실험 스냅샷, 머신별 경로를 포함합니다.
+/reports/final_research_review/
